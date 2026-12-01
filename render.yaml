@@ -1,0 +1,55 @@
+# Render Blueprint: one free web service that runs the API and serves the React site.
+# Render reads this file when you choose New > Blueprint and pick this GitHub repo.
+# The database is external (TiDB Cloud Starter, free, MySQL-compatible). See docs/DEPLOY-RENDER.md.
+services:
+  - type: web
+    name: shophub-demo
+    runtime: node
+    plan: free
+    region: singapore # closest Render region to New Zealand
+    branch: main
+    # Deploy only after the GitHub Actions tests pass (see .github/workflows/ci.yml)
+    autoDeployTrigger: checksPass
+    # 1. build the React site  2. install the API packages
+    buildCommand: cd client && npm ci && npm run build && cd ../server && npm ci --omit=dev
+    # create missing tables, add admin + demo data (only the first time), start the API
+    startCommand: cd server && npm run start:render
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: SERVE_CLIENT
+        value: "true"
+      - key: APP_TIMEZONE
+        value: Pacific/Auckland
+      # Demo settings: skip email verification (free Render blocks email), add a demo shop
+      - key: AUTO_VERIFY_EMAIL
+        value: "true"
+      - key: DEMO_DATA
+        value: "true"
+      # Secrets made by Render automatically
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # You type these in the Render dashboard when you create the Blueprint (sync: false = asked, never stored in Git)
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: msop
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: SEED_ADMIN_EMAIL
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false

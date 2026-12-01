@@ -1,0 +1,3770 @@
+{
+  "info": {
+    "name": "Multi-Shop Ordering Platform API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "cartSession",
+      "value": "postman-cart-session-0001"
+    }
+  ],
+  "item": [
+    {
+      "name": "health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "auth",
+      "item": [
+        {
+          "name": "POST /auth/register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/verify-email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify-email"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/forgot-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/reset-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "reset-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/change-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "change-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile",
+      "item": [
+        {
+          "name": "GET /profile/me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /profile/me",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /profile/me",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin",
+      "item": [
+        {
+          "name": "GET /admin/users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/users/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/users",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /admin/users/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                ":id"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /admin/users/:id/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                ":id",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/users/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/shops",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/shops",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "shops"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/shops/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/shops/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "shops",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /admin/shops/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/shops/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "shops",
+                ":id"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /admin/shops/:id/approve",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/shops/:id/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "shops",
+                ":id",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /admin/shops/:id/reject",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/shops/:id/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "shops",
+                ":id",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /admin/shops/:id/suspend",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/shops/:id/suspend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "shops",
+                ":id",
+                "suspend"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/shops/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/shops/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "shops",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /admin/categories/reorder",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/reorder",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                "reorder"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/categories/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/categories",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /admin/categories/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                ":id"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /admin/categories/:id/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                ":id",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/categories/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/units",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/units",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "units"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /admin/units/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/units/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "units",
+                ":id"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/units/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/units/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "units",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/catalogue",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/catalogue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "catalogue"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /admin/catalogue/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/catalogue/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "catalogue",
+                ":id"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/catalogue/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/catalogue/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "catalogue",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/orders/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/reports/shops",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reports/shops",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "reports",
+                "shops"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "settings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /admin/settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/pages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/pages",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /admin/pages/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pages/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pages",
+                ":id"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/pages/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pages/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pages",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/activity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/activity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "activity"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/activity/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/activity/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "activity",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/catalogue-export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/catalogue-export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "catalogue-export"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/bulk/template",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/bulk/template",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "bulk",
+                "template"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/bulk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/bulk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "bulk"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/bulk/upload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/bulk/upload",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "bulk",
+                "upload"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/bulk/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/bulk/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "bulk",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/bulk/:id/import",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/bulk/:id/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "bulk",
+                ":id",
+                "import"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /admin/bulk/:id/cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/bulk/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "bulk",
+                ":id",
+                "cancel"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/bulk/:id/errors",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/bulk/:id/errors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "bulk",
+                ":id",
+                "errors"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner",
+      "item": [
+        {
+          "name": "POST /owner/shop",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/shop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "shop"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /owner/shop",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/shop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "shop"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /owner/shop",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/shop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "shop"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /owner/shop/settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/shop/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "shop",
+                "settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /owner/shop/open",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/shop/open",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "shop",
+                "open"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /owner/staff",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "staff"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /owner/staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "staff"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /owner/staff/:userId",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/staff/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "staff",
+                ":userId"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /owner/staff/:userId",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/staff/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "staff",
+                ":userId"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/products/low-stock-count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products/low-stock-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products",
+                "low-stock-count"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/products/catalogue-ids",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products/catalogue-ids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products",
+                "catalogue-ids"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/products/export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products",
+                "export"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /owner/products/from-catalogue",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products/from-catalogue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products",
+                "from-catalogue"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /owner/products/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /owner/products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /owner/products/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products",
+                ":id"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /owner/products/:id/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products",
+                ":id",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /owner/products/:id/stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products/:id/stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products",
+                ":id",
+                "stock"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /owner/products/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/products/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "products",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/bulk/template",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/bulk/template",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "bulk",
+                "template"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/bulk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/bulk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "bulk"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /owner/bulk/upload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/bulk/upload",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "bulk",
+                "upload"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /owner/bulk/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/bulk/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "bulk",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /owner/bulk/:id/import",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/bulk/:id/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "bulk",
+                ":id",
+                "import"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /owner/bulk/:id/cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/bulk/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "bulk",
+                ":id",
+                "cancel"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /owner/bulk/:id/errors",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/bulk/:id/errors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "bulk",
+                ":id",
+                "errors"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/orders/alerts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/orders/alerts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "orders",
+                "alerts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/orders/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/orders/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "orders",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /owner/orders/:id/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/orders/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "orders",
+                ":id",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /owner/orders/:id/items",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/orders/:id/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "orders",
+                ":id",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /owner/orders/:id/paid",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/orders/:id/paid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "orders",
+                ":id",
+                "paid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /owner/dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/reports/sales",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/reports/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "reports",
+                "sales"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/reports/top-products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/reports/top-products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "reports",
+                "top-products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /owner/categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /owner/categories/reorder",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/categories/reorder",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "categories",
+                "reorder"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /owner/categories/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "categories",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /owner/categories",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /owner/categories/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "categories",
+                ":id"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /owner/categories/:id/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/categories/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "categories",
+                ":id",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /owner/categories/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/owner/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "owner",
+                "categories",
+                ":id"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "shops",
+      "item": [
+        {
+          "name": "GET /shops/:slug/categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shops/:slug/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shops",
+                ":slug",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /shops/:slug/products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shops/:slug/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shops",
+                ":slug",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /shops/:slug/products/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shops/:slug/products/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shops",
+                ":slug",
+                "products",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /shops/:slug/checkout-options",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shops/:slug/checkout-options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shops",
+                ":slug",
+                "checkout-options"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /shops",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shops",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shops"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /shops/check-slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shops/check-slug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shops",
+                "check-slug"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /shops/:slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shops/:slug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shops",
+                ":slug"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "cart",
+      "item": [
+        {
+          "name": "POST /cart/merge",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/merge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "merge"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /cart/:slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/:slug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                ":slug"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /cart/:slug/items",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/:slug/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                ":slug",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /cart/:slug/items/:itemId",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/:slug/items/:itemId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                ":slug",
+                "items",
+                ":itemId"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /cart/:slug/items/:itemId",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/:slug/items/:itemId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                ":slug",
+                "items",
+                ":itemId"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /cart/:slug",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/:slug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                ":slug"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "addresses",
+      "item": [
+        {
+          "name": "GET /addresses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "addresses"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /addresses",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "addresses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /addresses/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/addresses/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "addresses",
+                ":id"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /addresses/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/addresses/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "addresses",
+                ":id"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "item": [
+        {
+          "name": "GET /orders/my",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /orders/my/:orderNumber",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my/:orderNumber",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my",
+                ":orderNumber"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/my/:orderNumber/cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my/:orderNumber/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my",
+                ":orderNumber",
+                "cancel"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /orders/my/:orderNumber/reorder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my/:orderNumber/reorder",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my",
+                ":orderNumber",
+                "reorder"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "track",
+      "item": [
+        {
+          "name": "GET /track",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/track",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "track"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "checkout",
+      "item": [
+        {
+          "name": "POST /checkout/:slug/quote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout/:slug/quote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout",
+                ":slug",
+                "quote"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /checkout/:slug/place",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout/:slug/place",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout",
+                ":slug",
+                "place"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "item": [
+        {
+          "name": "GET /settings/public",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/settings/public",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "settings",
+                "public"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "pages",
+      "item": [
+        {
+          "name": "GET /pages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /pages/:slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pages/:slug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pages",
+                ":slug"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "units",
+      "item": [
+        {
+          "name": "GET /units",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/units",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "units"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "catalogue",
+      "item": [
+        {
+          "name": "GET /catalogue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/catalogue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "catalogue"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /catalogue/brands",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/catalogue/brands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "catalogue",
+                "brands"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /catalogue/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Cart-Session",
+                "value": "{{cartSession}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/catalogue/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "catalogue",
+                ":id"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
