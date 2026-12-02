@@ -16,7 +16,11 @@ const sequelize = process.env.DB_DIALECT === 'sqlite'
     port: Number(process.env.DB_PORT) || 3306,
     dialect: 'mysql',
     // Cloud databases such as TiDB Cloud require an encrypted (TLS) connection: set DB_SSL=true
-    dialectOptions: process.env.DB_SSL === 'true' ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {},
+    dialectOptions: {
+      ...(process.env.DB_SSL === 'true' ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {}),
+      // Free cloud databases "sleep" when idle and can take longer than the 10 s default to wake up
+      connectTimeout: 30000,
+    },
     // Turn SQL logging off to keep the console clean. Set to console.log to debug queries.
     logging: false,
     define: {
