@@ -6,7 +6,8 @@
 //   CartPage      - cart with quantity controls and summary
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { publicShopsApi, storefrontApi } from '../../api';
+import { homeApi, publicShopsApi, storefrontApi } from '../../api';
+import { EmojiArt, SmartLink, ThemedBox } from '../../components/content';
 import { assetUrl, errorMessage } from '../../api/client';
 import { useCart } from '../../context/CartContext';
 import { Pagination, confirmAction } from '../../components/ui';
@@ -90,7 +91,7 @@ export function ShopPage() {
   const filters = {
     q: params.get('q') || '',
     categoryId: params.get('category') || '',
-    sort: params.get('sort') || 'name',
+    sort: params.get('sort') || 'featured',
     inStock: params.get('inStock') || '',
     minPrice: params.get('min') || '',
     maxPrice: params.get('max') || '',
@@ -111,8 +112,10 @@ export function ShopPage() {
     setParams(next);
   };
 
+  const [promos, setPromos] = useState([]);
   useEffect(() => {
     storefrontApi.categories(slug).then((d) => setCategories(d.items)).catch(() => setCategories([]));
+    homeApi.shopBanners(slug).then((d) => setPromos(d.items)).catch(() => setPromos([]));
   }, [slug]);
 
   // Product search box: wait until the buyer stops typing
@@ -160,6 +163,24 @@ export function ShopPage() {
                 </div>
                 {!shop.isOpen && <p className="mb-4 bg-brand-50 p-3 text-sm text-brand-700">This shop is not taking orders right now. You can still browse.</p>}
 
+                {/* Owner's promotions (Owner > Promotions) */}
+                {promos.length > 0 && !category && (
+                  <div className={`mb-6 grid gap-4 ${promos.length > 1 ? 'md:grid-cols-2' : ''}`}>
+                    {promos.map((b) => (
+                      <ThemedBox key={b.id} item={b} className="flex min-h-[9rem] items-center justify-between gap-4 p-6 text-white">
+                        <div>
+                          {b.subtitle && <p className="text-xs font-medium uppercase">{b.subtitle}</p>}
+                          <p className="text-2xl font-bold">{b.title}</p>
+                          {b.priceText && <p className="text-lg">{b.priceText}</p>}
+                          {b.text && <p className="mt-1 text-sm text-white/90">{b.text}</p>}
+                          {b.buttonText && b.link && <SmartLink to={b.link} className="mt-3 inline-block border-2 border-white px-4 py-1.5 text-xs font-medium uppercase hover:bg-white hover:text-ink-900">{b.buttonText}</SmartLink>}
+                        </div>
+                        {!b.image && <EmojiArt emoji={b.emoji} className="text-6xl" />}
+                      </ThemedBox>
+                    ))}
+                  </div>
+                )}
+
                 {/* Toolbar */}
                 <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 border border-gray-200 px-5 py-3 text-sm text-gray-600">
                   <div className="flex gap-3">
@@ -177,6 +198,7 @@ export function ShopPage() {
                   <div className="flex items-center gap-2">
                     <span>Sort by:</span>
                     <select className="border border-gray-200 px-2 py-1" value={filters.sort} onChange={(e) => setFilters({ sort: e.target.value })}>
+                      <option value="featured">Featured</option>
                       <option value="name">Name, A to Z</option>
                       <option value="price_asc">Price, low to high</option>
                       <option value="price_desc">Price, high to low</option>

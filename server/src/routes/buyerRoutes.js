@@ -10,6 +10,15 @@ const { validate } = require('../middleware/common');
 
 /* Storefront (public) */
 router.get('/deals', storefront.deals);
+
+/* Home page content, all-shops product list, blog, newsletter (public) */
+const content = require('../controllers/contentController');
+router.get('/home', content.home);
+router.get('/products', content.products);
+router.get('/blog', content.blogList);
+router.get('/blog/:slug', content.blogView);
+router.post('/newsletter', [body('email').isEmail().withMessage('Enter a valid email')], validate, content.subscribe);
+router.get('/shops/:slug/banners', content.shopBanners);
 router.get('/shops/:slug/categories', storefront.categories);
 router.get('/shops/:slug/products', storefront.products);
 router.get('/shops/:slug/products/:id', [param('id').isInt()], validate, storefront.product);

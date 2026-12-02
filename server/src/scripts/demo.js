@@ -6,7 +6,7 @@
 // 100 products is topped up. So adding this file to a live demo just adds what is missing.
 // All demo accounts use the password in DEMO_PASSWORD (default Demo@12345).
 const bcrypt = require('bcryptjs');
-const { sequelize, User, Shop, Category, Product, Unit } = require('../models');
+const { sequelize, User, Shop, Category, Product, Unit, Banner, HomeSection, BlogPost, Brand } = require('../models');
 
 const PRODUCTS_PER_SHOP = 100;
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -132,6 +132,97 @@ function productsForShop(shopIndex, exclude = []) {
   });
 }
 
+
+/* ===================== Home page demo content ===================== */
+// Banners use colour themes + emoji, so they look good without uploading pictures
+// (uploads on the free Render plan disappear when the service restarts).
+const BANNERS = [
+  { placement: 'hero', title: 'Super Sale Vegetables', subtitle: 'Fresh this week', text: 'Up to 30% off fresh fruit and vegetables from local shops', buttonText: 'Shop now', link: '/products?category=Fruit%20%26%20Vegetables', theme: 'green', emoji: '🥬🥕🍅' },
+  { placement: 'hero', title: 'Bakery Fresh Daily', subtitle: 'Baked this morning', text: 'Sourdough, croissants and bagels from your neighbourhood bakery', buttonText: 'Shop bakery', link: '/products?category=Bakery', theme: 'orange', emoji: '🥖🥐🥯' },
+  { placement: 'hero', title: 'Pick Up In Store', subtitle: 'No queues', text: 'Order online, choose a time and collect. Pay when you pick up.', buttonText: 'Find a shop', link: '/#shops', theme: 'dark', emoji: '🛍️🏪' },
+  { placement: 'side', title: 'Bread Basket', buttonText: 'Shop it!', link: '/products?category=Bakery', theme: 'orange', emoji: '🍞' },
+  { placement: 'side', title: 'Fruits', priceText: 'From $1.99', buttonText: 'Shop it!', link: '/products?category=Fruit%20%26%20Vegetables', theme: 'red', emoji: '🍓' },
+  { placement: 'side', title: 'Sale 30% off', buttonText: 'Shop it!', link: '/products?onSale=true', theme: 'teal', emoji: '🧺' },
+  { placement: 'wide', title: 'New arrivals in dairy', subtitle: 'Just in', text: 'Milk, cheese, yoghurt and free range eggs, restocked every morning.', buttonText: 'Read more', link: '/products?category=Dairy%20%26%20Eggs', theme: 'blue', emoji: '🥛🧀' },
+  { placement: 'wide', title: 'Exclusive local brands', subtitle: 'Shop local', text: 'Discover NZ-made pantry favourites from small producers.', buttonText: 'Read more', link: '/products?category=Pantry', theme: 'purple', emoji: '🍯🫙' },
+  { placement: 'big', title: 'ShopHub', subtitle: 'New arrivals', text: 'Every shop in your neighbourhood, open 24/7 online.', buttonText: 'Browse all products', link: '/products', theme: 'yellow', emoji: '🧺🥦🍎🧀' },
+  { placement: 'offer', title: 'Fresh salad box', priceText: 'Price: $12.99', buttonText: 'Shop now', link: '/products?category=Fruit%20%26%20Vegetables', theme: 'green', emoji: '🥗' },
+  { placement: 'offer', title: 'Coffee lovers pack', priceText: 'Price: $18.50', buttonText: 'Shop now', link: '/products?category=Drinks', theme: 'dark', emoji: '☕' },
+  { placement: 'offer', title: 'Weekend BBQ', priceText: 'Price: $29.99', buttonText: 'Shop now', link: '/products?category=Meat%20%26%20Seafood', theme: 'red', emoji: '🍖' },
+  { placement: 'offer', title: 'Family snacks', priceText: 'Price: $9.99', buttonText: 'Shop now', link: '/products?category=Snacks', theme: 'yellow', emoji: '🍿' },
+];
+
+const SECTIONS = [
+  { type: 'tabs', title: 'Fruit & Veg', categoryName: 'Fruit & Vegetables', productLimit: 8 },
+  { type: 'tabs', title: 'Dairy', categoryName: 'Dairy & Eggs', productLimit: 8 },
+  { type: 'tabs', title: 'Personal Care', categoryName: 'Personal Care', productLimit: 8 },
+  { type: 'row', title: 'Fruits & Vegetables', categoryName: 'Fruit & Vegetables', badgeText: 'Sale -30%', theme: 'green', emoji: '🍑', productLimit: 5 },
+  { type: 'row', title: 'Pantry', categoryName: 'Pantry', badgeText: 'Sale -25%', theme: 'orange', emoji: '🫙', productLimit: 5 },
+  { type: 'row', title: 'Breads', categoryName: 'Bakery', badgeText: 'Sale -20%', theme: 'dark', emoji: '🥐', productLimit: 5 },
+];
+
+const day = (n) => new Date(Date.now() - n * 86400000);
+const BLOG = [
+  { title: 'How to keep vegetables fresh for longer', emoji: '🥬', theme: 'green', author: 'ShopHub team', publishedAt: day(2),
+    excerpt: 'Simple storage tips that stop food going to waste and save you money every week.',
+    content: 'Most vegetables last longer in the fridge crisper drawer, but not all of them.\n\nKeep potatoes, onions, kumara and garlic somewhere cool, dark and dry, and keep onions away from potatoes. Wrap leafy greens in a damp paper towel inside a container. Store herbs like flowers: stems in a glass of water.\n\nBuying smaller amounts more often from a local shop near you is another easy way to waste less. With store pickup, you can grab what you need on the way home.' },
+  { title: 'Five pantry staples every kitchen needs', emoji: '🫙', theme: 'orange', author: 'ShopHub team', publishedAt: day(6),
+    excerpt: 'Rice, pasta, tinned tomatoes, lentils and a good oil: quick dinners start here.',
+    content: 'A well-stocked pantry means dinner is never far away.\n\n1. Rice: jasmine or basmati goes with almost anything.\n2. Pasta: keep one long and one short shape.\n3. Tinned tomatoes: the base of sauces, soups and curries.\n4. Red lentils: cheap, quick and full of protein.\n5. A good oil: olive oil for flavour, canola for high heat.\n\nAdd soy sauce, honey and a few spices and you can cook a different meal every night.' },
+  { title: 'Why shop local? Five reasons', emoji: '🏪', theme: 'red', author: 'ShopHub team', publishedAt: day(11),
+    excerpt: 'Supporting the shops in your neighbourhood helps your community in more ways than you think.',
+    content: 'Local shops know their customers by name, stock products for the area, and keep money in the community.\n\nThey also employ local people, support local growers and makers, and make neighbourhoods feel alive. Ordering online with store pickup gives you the convenience of online shopping with the benefits of buying local.' },
+  { title: 'Quick weeknight dinners under $20', emoji: '🍝', theme: 'purple', author: 'Grace Lee', publishedAt: day(15),
+    excerpt: 'Three easy meals for a family of four, made from everyday ingredients.',
+    content: 'Tomato and lentil pasta: spaghetti, tinned tomatoes, red lentils, garlic and onion.\n\nChicken thigh stir-fry: chicken thighs, mixed frozen vegetables, soy sauce and rice.\n\nLoaded baked potatoes: Agria potatoes, cheese, sour cream and a simple salad.\n\nOrder the ingredients from one shop and pick them up on your way home.' },
+  { title: 'Seasonal fruit guide for New Zealand', emoji: '🥝', theme: 'teal', author: 'Tom Wilson', publishedAt: day(21),
+    excerpt: 'Kiwifruit, apples, citrus and berries: what is best when, and how to choose it.',
+    content: 'Autumn brings apples and kiwifruit, winter is citrus season, and summer is the time for berries and stone fruit.\n\nChoose kiwifruit that gives a little when pressed, apples that are firm and heavy for their size, and oranges with smooth, bright skin.' },
+  { title: 'Meet the shops: Dominion Road Asian Market', emoji: '🥟', theme: 'yellow', author: 'ShopHub team', publishedAt: day(28),
+    excerpt: 'Dumplings, noodles and sauces: a family business that has served Balmoral for years.',
+    content: 'Wei Zhang opened the market to bring the flavours of home to the neighbourhood.\n\nToday the shop stocks hundreds of products, from frozen dumplings to fresh greens, and now takes orders online for pickup and local delivery.' },
+];
+
+const BRANDS = ['Anchor', 'Whittaker\'s', 'Wattie\'s', 'Sanitarium', 'Zespri', 'Pic\'s'].map((name, i) => ({ name, sortOrder: i + 1 }));
+
+// Owner promotions on two shop pages
+const SHOP_BANNERS = {
+  'kiwi-fresh-mart': { title: 'Weekend fruit sale', subtitle: 'This weekend only', text: 'Up to 25% off fresh fruit. Pick up in store, free.', theme: 'green', emoji: '🍎🍌', buttonText: 'Shop fruit' },
+  'parnell-gourmet-pantry': { title: 'Gourmet gift boxes', subtitle: 'New', text: 'Cheese, honey and chocolate boxes, made to order.', theme: 'purple', emoji: '🎁', buttonText: 'See products' },
+};
+
+// Adds each kind of content only if that table is still empty, so the admin's own edits are never overwritten
+async function seedContent() {
+  if ((await Banner.count({ where: { shopId: null } })) === 0) {
+    await Banner.bulkCreate(BANNERS.map((b, i) => ({ ...b, sortOrder: i + 1 })));
+    console.log(`Added ${BANNERS.length} home page banners`);
+  }
+  if ((await HomeSection.count()) === 0) {
+    await HomeSection.bulkCreate(SECTIONS.map((s, i) => ({ ...s, sortOrder: i + 1 })));
+    console.log(`Added ${SECTIONS.length} home page sections`);
+  }
+  if ((await BlogPost.count()) === 0) {
+    const { slugify } = require('../utils/helpers');
+    await BlogPost.bulkCreate(BLOG.map((b) => ({ ...b, slug: slugify(b.title) })));
+    console.log(`Added ${BLOG.length} blog posts`);
+  }
+  if ((await Brand.count()) === 0) {
+    await Brand.bulkCreate(BRANDS);
+    console.log(`Added ${BRANDS.length} brands`);
+  }
+  // Featured products: 4 per shop (on-sale items first), only for shops with none featured yet
+  for (const shop of await Shop.findAll({ where: { slug: SHOPS.map((x) => x.slug) } })) {
+    if ((await Product.count({ where: { shopId: shop.id, isFeatured: true } })) === 0) {
+      const picks = await Product.findAll({ where: { shopId: shop.id, isActive: true }, order: [['salePrice', 'DESC'], ['stock', 'DESC']], limit: 4 });
+      await Product.update({ isFeatured: true }, { where: { id: picks.map((p) => p.id) } });
+    }
+    const promo = SHOP_BANNERS[shop.slug];
+    if (promo && (await Banner.count({ where: { shopId: shop.id } })) === 0) {
+      await Banner.create({ ...promo, placement: 'shop', shopId: shop.id, link: `/shop/${shop.slug}` });
+    }
+  }
+}
+
 (async () => {
   if (process.env.DEMO_DATA !== 'true') {
     console.log('Demo data skipped (set DEMO_DATA=true to add it)');
@@ -201,6 +292,7 @@ function productsForShop(shopIndex, exclude = []) {
       });
     }
     console.log(`Demo data ready: ${createdShops} new shop(s), ${addedProducts} new product(s). ${SHOPS.length} demo shops in total.`);
+    await seedContent();
   } catch (err) {
     console.error('Demo data failed:', err.message);
     process.exitCode = 1;

@@ -11,6 +11,7 @@ const { uploadImage } = require('../middleware/upload');
 
 const products = require('../controllers/productController');
 const orders = require('../controllers/orderController');
+const content = require('../controllers/contentController');
 const reports = require('../controllers/reportController');
 const { makeBulkController } = require('../controllers/bulkController');
 
@@ -80,6 +81,7 @@ router.post('/products', uploadImage.array('images', 5), [body('name').trim().no
 router.put('/products/:id', uploadImage.array('images', 5), idParam, validate, products.update);
 router.patch('/products/:id/status', idParam, validate, products.setActive);
 router.patch('/products/:id/stock', idParam, validate, products.updateStock);
+router.patch('/products/:id/featured', idParam, validate, content.setFeatured);
 router.delete('/products/:id', idParam, validate, products.remove);
 
 /* Week 6 - Bulk upload into the shop */
@@ -103,6 +105,12 @@ router.patch('/orders/:id/paid', idParam, validate, orders.markPaid);
 router.get('/dashboard', reports.shopDashboard);
 router.get('/reports/sales', reports.shopSales);
 router.get('/reports/top-products', reports.shopTopProducts);
+
+/* Shop promotions: banners on the owner's own shop page (owner only) */
+router.get('/banners', ownerOnly, content.ownerBanners.list);
+router.post('/banners', ownerOnly, uploadImage.single('image'), content.ownerBanners.create);
+router.put('/banners/:id', ownerOnly, uploadImage.single('image'), idParam, validate, content.ownerBanners.update);
+router.delete('/banners/:id', ownerOnly, idParam, validate, content.ownerBanners.remove);
 
 /* Shop categories: owner and staff */
 router.get('/categories', categories.list);

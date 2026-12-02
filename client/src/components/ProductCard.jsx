@@ -2,7 +2,7 @@
 // uppercase name, price with the old price struck through. "Add to cart" slides up on hover.
 import { Link } from 'react-router-dom';
 import { assetUrl } from '../api/client';
-import { Icon } from './icons';
+import { productEmoji } from './content';
 
 export const formatPrice = (n) => `$${Number(n).toFixed(2)}`;
 export const discountPercent = (p) => (p.finalPrice < p.price ? Math.round((1 - p.finalPrice / p.price) * 100) : 0);
@@ -14,10 +14,10 @@ export function ProductImage({ product, className = 'aspect-[4/5]' }) {
       {product.images?.[0] ? (
         <img src={assetUrl(product.images[0])} alt={product.name} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
       ) : (
-        <div className="flex flex-col items-center text-gray-300">
-          <Icon name="image" className="h-12 w-12" />
-          <span className="mt-1 px-3 text-center text-xs uppercase tracking-wide text-gray-400">{product.brand || 'No image'}</span>
-        </div>
+        // No photo yet: a big emoji that matches the product (e.g. 🍌 for bananas)
+        <span aria-hidden="true" className="select-none text-6xl drop-shadow-sm transition-transform duration-300 group-hover:scale-110 sm:text-7xl">
+          {productEmoji(product)}
+        </span>
       )}
     </div>
   );
@@ -82,6 +82,7 @@ export default function ProductCard({ product, shopSlug, onAdd, busy, layout = '
         </Link>
         <DiscountTag product={product} />
         {!product.inStock && <span className="absolute left-3 top-3 bg-ink-900 px-2 py-0.5 text-xs uppercase text-white">Sold out</span>}
+        {product.inStock && product.isFeatured && <span className="absolute left-3 top-3 bg-brand-600 px-2 py-0.5 text-xs uppercase text-white">Featured</span>}
         {/* Slides up from the bottom of the image on hover (always visible on touch screens) */}
         {addButton && (
           <div className="absolute inset-x-0 bottom-0 transition-all duration-200 md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">

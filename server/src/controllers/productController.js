@@ -96,6 +96,7 @@ exports.list = asyncHandler(async (req, res) => {
     name: [['name', 'ASC']],
     newest: [['createdAt', 'DESC']],
     stock: [['stock', 'ASC']],
+    featured: [['isFeatured', 'DESC'], ['name', 'ASC']],
     price_asc: [['price', 'ASC']],
     price_desc: [['price', 'DESC']],
   };

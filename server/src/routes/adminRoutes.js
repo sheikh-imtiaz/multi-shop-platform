@@ -92,6 +92,21 @@ router.delete('/pages/:id', idParam, validate, settings.pages.remove);
 router.get('/activity', settings.activity);
 router.get('/activity/:id', idParam, validate, settings.activityView);
 
+/* Home page content: banners, sections, blog, brands, newsletter subscribers */
+const content = require('../controllers/contentController');
+const crud = (path, c) => {
+  router.get(`/${path}`, c.list);
+  router.post(`/${path}`, uploadImage.single('image'), c.create);
+  router.put(`/${path}/:id`, uploadImage.single('image'), idParam, validate, c.update);
+  router.delete(`/${path}/:id`, idParam, validate, c.remove);
+};
+crud('banners', content.banners);
+crud('home-sections', content.sections);
+crud('blog', content.blog);
+crud('brands', content.brands);
+router.get('/subscribers', content.subscribers);
+router.delete('/subscribers/:id', idParam, validate, content.removeSubscriber);
+
 /* Week 6 - Bulk upload into the shared catalogue */
 const bulk = require('../controllers/bulkController').makeBulkController('catalogue');
 router.get('/catalogue-export', bulk.export);

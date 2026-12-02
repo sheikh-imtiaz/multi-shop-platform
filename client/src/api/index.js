@@ -221,3 +221,29 @@ export const pagesApi = {
 export const activityApi = {
   list: (params) => get('/admin/activity', params),
 };
+
+/* ===== Home page content, all products, blog, newsletter ===== */
+export const homeApi = {
+  get: () => get('/home'),
+  products: (params) => get('/products', params),
+  blogList: (params) => get('/blog', params),
+  blogPost: (slug) => get(`/blog/${slug}`),
+  subscribe: (email) => post('/newsletter', { email }),
+  shopBanners: (slug) => get(`/shops/${slug}/banners`),
+};
+
+// Same list / create / update / delete calls for every content type
+// base: '/admin/banners', '/admin/home-sections', '/admin/blog', '/admin/brands', '/owner/banners'
+export const contentApi = (base) => ({
+  list: (params) => get(base, params),
+  create: (values) => post(base, toFormData(values)),
+  update: (id, values) => put(`${base}/${id}`, toFormData(values)),
+  remove: (id) => del(`${base}/${id}`),
+});
+
+export const subscribersApi = {
+  list: () => get('/admin/subscribers'),
+  remove: (id) => del(`/admin/subscribers/${id}`),
+};
+
+export const featureProduct = (id, isFeatured) => patch(`/owner/products/${id}/featured`, { isFeatured });

@@ -3,7 +3,11 @@ import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import ProtectedRoute from './routes/ProtectedRoute';
 import { Login, Register, VerifyEmail, ForgotPassword, ResetPassword } from './pages/auth/AuthPages';
-import { Home, NotFound, StaticPage } from './pages/PublicPages';
+import { NotFound, StaticPage } from './pages/PublicPages';
+import { Home } from './pages/Home';
+import { AllProducts, BlogList, BlogPost } from './pages/Browse';
+import Homepage from './pages/admin/Homepage';
+import Promotions from './pages/owner/Promotions';
 import Profile from './pages/Profile';
 import Users from './pages/admin/Users';
 import Shops from './pages/admin/Shops';
@@ -41,6 +45,9 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/track" element={<TrackOrder />} />
         <Route path="/page/:slug" element={<StaticPage />} />
+        <Route path="/products" element={<AllProducts />} />
+        <Route path="/blog" element={<BlogList />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
 
         {/* Shop, cart and checkout work for guests and buyers */}
         <Route path="/shop/:slug" element={<ShopPage />} />
@@ -72,6 +79,7 @@ export default function App() {
           <Route path="/admin/bulk" element={<BulkUpload scope="admin" />} />
           <Route path="/admin/units" element={<Units />} />
           <Route path="/admin/reports" element={<PlatformReport />} />
+          <Route path="/admin/homepage" element={<Homepage />} />
           <Route path="/admin/pages" element={<Pages />} />
           <Route path="/admin/settings" element={<Settings />} />
           <Route path="/admin/activity" element={<ActivityLog />} />
@@ -81,6 +89,7 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['owner']} />}>
           <Route path="/owner" element={<ShopDashboard />} />
           <Route path="/owner/reports" element={<ShopReports />} />
+          <Route path="/owner/promotions" element={<Promotions />} />
           <Route path="/owner/shop" element={<MyShop />} />
           <Route path="/owner/staff" element={<Staff />} />
         </Route>

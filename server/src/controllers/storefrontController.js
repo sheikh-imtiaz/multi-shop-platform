@@ -26,6 +26,8 @@ const publicProduct = (p) => ({
   stock: p.stock, // used to limit quantity in the cart
   unit: p.unit ? { code: p.unit.code, name: p.unit.name } : null,
   categoryId: p.categoryId,
+  categoryName: p.category ? p.category.name : undefined, // used for the picture placeholder
+  isFeatured: Boolean(p.isFeatured),
 });
 
 // All ids under a category (the category itself + children + grandchildren ...)
@@ -87,6 +89,7 @@ module.exports.products = asyncHandler(async (req, res) => {
   }
 
   const SORTS = {
+    featured: [['isFeatured', 'DESC'], ['name', 'ASC']], // owner's featured products first
     name: [['name', 'ASC']],
     price_asc: [['price', 'ASC']],
     price_desc: [['price', 'DESC']],
@@ -94,8 +97,11 @@ module.exports.products = asyncHandler(async (req, res) => {
   };
   const result = await Product.findAndCountAll({
     where,
-    include: [{ model: Unit, as: 'unit', attributes: ['code', 'name'] }],
-    order: SORTS[req.query.sort] || SORTS.name,
+    include: [
+      { model: Unit, as: 'unit', attributes: ['code', 'name'] },
+      { model: Category, as: 'category', attributes: ['name'] },
+    ],
+    order: SORTS[req.query.sort] || SORTS.featured,
     limit,
     offset,
     distinct: true,
@@ -128,6 +134,7 @@ module.exports.deals = asyncHandler(async (req, res) => {
     include: [
       { model: Shop, as: 'shop', where: { status: 'active' }, attributes: ['name', 'slug'] },
       { model: Unit, as: 'unit', attributes: ['code', 'name'] },
+      { model: Category, as: 'category', attributes: ['name'] },
     ],
     order: [['createdAt', 'DESC']],
     // Read extra rows, then sort by discount in JavaScript (works the same on MySQL and SQLite)

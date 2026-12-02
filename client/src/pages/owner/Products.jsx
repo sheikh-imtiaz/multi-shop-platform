@@ -2,7 +2,7 @@
 // quick stock edit, low stock warning, up to 5 images per product
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { categoriesApi, productsApi, unitsApi, bulkApi } from '../../api';
+import { categoriesApi, productsApi, unitsApi, bulkApi, featureProduct } from '../../api';
 import { assetUrl, downloadFile, errorMessage } from '../../api/client';
 import { useToast } from '../../components/Toast';
 import { Badge, Button, Input, Modal, Pagination, Select, Table, Textarea, confirmAction } from '../../components/ui';
@@ -133,7 +133,19 @@ export default function Products() {
 
   const setF = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
+  // ★ = featured: shown first on the shop page and in the home page sections (up to 12)
+  const toggleFeatured = (p) => run(() => featureProduct(p.id, !p.isFeatured));
+
   const columns = [
+    {
+      key: 'star',
+      title: '',
+      render: (p) => (
+        <button onClick={() => toggleFeatured(p)} title={p.isFeatured ? 'Featured (click to remove)' : 'Feature this product'} className={`text-xl ${p.isFeatured ? 'text-amber-400' : 'text-gray-300 hover:text-amber-300'}`}>
+          ★
+        </button>
+      ),
+    },
     { key: 'img', title: '', render: (p) => (p.images?.[0] ? <img src={assetUrl(p.images[0])} alt="" className="h-10 w-10 rounded object-cover" /> : <div className="h-10 w-10 rounded bg-gray-100" />) },
     {
       key: 'name',
@@ -194,7 +206,7 @@ export default function Products() {
         <Input className="sm:col-span-2" placeholder="Search name, barcode, brand" value={filters.q} onChange={setFilter('q')} />
         <Select placeholder="All categories" value={filters.categoryId} onChange={setFilter('categoryId')} options={[{ value: 'none', label: 'No category' }, ...lookups.categories]} />
         <Select placeholder="All status" value={filters.status} onChange={setFilter('status')} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Hidden' }]} />
-        <Select value={filters.sort} onChange={setFilter('sort')} options={[{ value: 'name', label: 'Sort: Name' }, { value: 'newest', label: 'Newest' }, { value: 'stock', label: 'Lowest stock' }, { value: 'price_asc', label: 'Price low-high' }, { value: 'price_desc', label: 'Price high-low' }]} />
+        <Select value={filters.sort} onChange={setFilter('sort')} options={[{ value: 'name', label: 'Sort: Name' }, { value: 'newest', label: 'Newest' }, { value: 'stock', label: 'Lowest stock' }, { value: 'featured', label: 'Featured first' }, { value: 'price_asc', label: 'Price low-high' }, { value: 'price_desc', label: 'Price high-low' }]} />
       </div>
       {filters.lowStock && (
         <p className="mb-2 text-sm">

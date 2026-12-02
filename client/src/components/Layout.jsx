@@ -8,7 +8,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { ownerOrdersApi, pagesApi, settingsApi } from '../api';
+import { homeApi, ownerOrdersApi, pagesApi, settingsApi } from '../api';
+import { errorMessage } from '../api/client';
+import { useToast } from './Toast';
 import { Icon } from './icons';
 
 // Side menu items for each role (dashboard pages only)
@@ -23,6 +25,7 @@ const MENUS = {
     { to: '/admin/bulk', label: 'Bulk upload' },
     { to: '/admin/units', label: 'Units' },
     { to: '/admin/reports', label: 'Reports' },
+    { to: '/admin/homepage', label: 'Homepage' },
     { to: '/admin/pages', label: 'Pages' },
     { to: '/admin/settings', label: 'Settings' },
     { to: '/admin/activity', label: 'Activity log' },
@@ -35,6 +38,7 @@ const MENUS = {
     { to: '/owner/catalogue', label: 'Shared catalogue' },
     { to: '/owner/bulk', label: 'Bulk upload' },
     { to: '/owner/reports', label: 'Reports' },
+    { to: '/owner/promotions', label: 'Promotions' },
     { to: '/owner/shop', label: 'My shop' },
     { to: '/owner/staff', label: 'Staff' },
   ],
@@ -209,10 +213,12 @@ function MenuBar({ user, pages }) {
     <nav className="border-b border-gray-200 bg-white">
       <div className="container-x flex items-center gap-8 overflow-x-auto">
         <NavLink to="/" end className={link}>Home</NavLink>
+        <NavLink to="/products" className={link}>Shop</NavLink>
         <a href="/#shops" className="whitespace-nowrap py-4 text-sm font-medium uppercase text-gray-900 hover:text-brand-600">All shops</a>
-        <a href="/#deals" className="whitespace-nowrap py-4 text-sm font-medium uppercase text-gray-900 hover:text-brand-600">Deals</a>
+        <NavLink to="/products?onSale=true" className="whitespace-nowrap py-4 text-sm font-medium uppercase text-gray-900 hover:text-brand-600">Deals</NavLink>
+        <NavLink to="/blog" className={link}>Blog</NavLink>
         <NavLink to="/track" className={link}>Track order</NavLink>
-        {pages.slice(0, 2).map((p) => (
+        {pages.slice(0, 1).map((p) => (
           <NavLink key={p.slug} to={`/page/${p.slug}`} className={link}>{p.title}</NavLink>
         ))}
         {user && DASHBOARD_HOME[user.role] && (
@@ -235,9 +241,41 @@ const FEATURES = [
   { icon: 'headset', title: 'Friendly support', text: 'Shops reply by phone or email' },
 ];
 
+// Newsletter sign-up bar (subscribers are listed in Admin > Homepage > Subscribers)
+function Newsletter() {
+  const toast = useToast();
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const res = await homeApi.subscribe(email);
+      toast.success(res.message);
+      setEmail('');
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="bg-brand-600 text-white">
+      <form onSubmit={submit} className="container-x flex flex-wrap items-center gap-4 py-6">
+        <p className="text-xl">Sign up for deals from local shops</p>
+        <div className="flex min-w-[16rem] flex-1 sm:max-w-md">
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email address" className="min-w-0 flex-1 px-4 py-2.5 text-sm text-gray-800 outline-none" />
+          <button disabled={busy} className="bg-ink-900 px-6 text-sm font-medium uppercase hover:bg-black disabled:opacity-60">Sign up →</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
 function Footer({ site, pages }) {
   return (
     <footer className="mt-16 bg-ink-900 text-gray-300">
+      <Newsletter />
       {/* Features strip */}
       <div className="border-b border-white/10">
         <div className="container-x grid gap-6 py-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -267,8 +305,10 @@ function Footer({ site, pages }) {
           <p className="mb-4 font-medium uppercase text-white">Shop</p>
           <ul className="space-y-2.5">
             <li><Link to="/" className="hover:text-white">Home</Link></li>
+            <li><Link to="/products" className="hover:text-white">All products</Link></li>
             <li><a href="/#shops" className="hover:text-white">All shops</a></li>
-            <li><a href="/#deals" className="hover:text-white">Deals</a></li>
+            <li><Link to="/products?onSale=true" className="hover:text-white">Deals</Link></li>
+            <li><Link to="/blog" className="hover:text-white">Blog</Link></li>
             <li><Link to="/track" className="hover:text-white">Track an order</Link></li>
             <li><Link to="/register" className="hover:text-white">Open your shop</Link></li>
           </ul>

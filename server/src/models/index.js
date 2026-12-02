@@ -146,6 +146,7 @@ const Product = sequelize.define(
     lowStockLevel: { type: DataTypes.INTEGER, defaultValue: 5 },
     images: { type: DataTypes.JSON }, // array of image paths
     isActive: { type: DataTypes.BOOLEAN, defaultValue: true },
+    isFeatured: { type: DataTypes.BOOLEAN, defaultValue: false }, // owner picks: shown first on the home page and shop page
   },
   {
     tableName: 'products',
@@ -301,7 +302,88 @@ const ActivityLog = sequelize.define(
   { tableName: 'activity_logs', updatedAt: false, indexes: [{ fields: ['createdAt'] }, { fields: ['userId'] }] }
 );
 
+/* ---------- HOME PAGE CONTENT (managed by admin; shop banners by owners) ---------- */
+// One table for every banner on the site. "placement" says where it shows:
+//   hero = big slider, side = 3 small banners next to it, wide = 2 wide promos, big = large banner,
+//   offer = small "Shop now" cards, shop = banner on one shop's page (made by that shop's owner)
+const THEMES = ['red', 'dark', 'green', 'orange', 'blue', 'purple', 'yellow', 'teal'];
+const Banner = sequelize.define(
+  'Banner',
+  {
+    placement: { type: DataTypes.ENUM('hero', 'side', 'wide', 'big', 'offer', 'shop'), allowNull: false },
+    shopId: DataTypes.INTEGER, // only for placement "shop"
+    title: { type: DataTypes.STRING(120), allowNull: false },
+    subtitle: DataTypes.STRING(120), // small text above the title
+    text: DataTypes.STRING(255),
+    buttonText: DataTypes.STRING(40),
+    link: DataTypes.STRING(255), // where the banner goes, e.g. /products?category=Bakery
+    image: DataTypes.STRING, // optional uploaded picture
+    theme: { type: DataTypes.ENUM(...THEMES), defaultValue: 'red' }, // background colour when there is no picture
+    emoji: DataTypes.STRING(16), // big picture made from emoji (works without uploads)
+    priceText: DataTypes.STRING(40), // e.g. "From $4.99"
+    sortOrder: { type: DataTypes.INTEGER, defaultValue: 0 },
+    isActive: { type: DataTypes.BOOLEAN, defaultValue: true },
+    startsAt: DataTypes.DATE, // optional: show only from / until these dates
+    endsAt: DataTypes.DATE,
+  },
+  { tableName: 'banners', indexes: [{ fields: ['placement', 'isActive'] }, { fields: ['shopId'] }] }
+);
+
+// Product groups on the home page, filled automatically with products from a category (by name, across all shops)
+//   tabs = the tabbed product block, row = a row with a sale tile on the left
+const HomeSection = sequelize.define(
+  'HomeSection',
+  {
+    type: { type: DataTypes.ENUM('tabs', 'row'), allowNull: false },
+    title: { type: DataTypes.STRING(80), allowNull: false },
+    categoryName: { type: DataTypes.STRING(100), allowNull: false },
+    badgeText: DataTypes.STRING(40), // row tile, e.g. "Sale -30%"
+    theme: { type: DataTypes.ENUM(...THEMES), defaultValue: 'red' },
+    emoji: DataTypes.STRING(16),
+    productLimit: { type: DataTypes.INTEGER, defaultValue: 5 },
+    sortOrder: { type: DataTypes.INTEGER, defaultValue: 0 },
+    isActive: { type: DataTypes.BOOLEAN, defaultValue: true },
+  },
+  { tableName: 'home_sections' }
+);
+
+const BlogPost = sequelize.define(
+  'BlogPost',
+  {
+    title: { type: DataTypes.STRING(150), allowNull: false },
+    slug: { type: DataTypes.STRING(160), allowNull: false, unique: true },
+    excerpt: DataTypes.STRING(300),
+    content: DataTypes.TEXT, // plain text (shown as text, never as HTML)
+    image: DataTypes.STRING,
+    emoji: DataTypes.STRING(16),
+    theme: { type: DataTypes.ENUM(...THEMES), defaultValue: 'green' },
+    author: DataTypes.STRING(80),
+    isPublished: { type: DataTypes.BOOLEAN, defaultValue: true },
+    publishedAt: DataTypes.DATE,
+  },
+  { tableName: 'blog_posts' }
+);
+
+const Brand = sequelize.define(
+  'Brand',
+  {
+    name: { type: DataTypes.STRING(80), allowNull: false },
+    logo: DataTypes.STRING, // optional; without a logo the name is shown as a word mark
+    link: DataTypes.STRING(255),
+    sortOrder: { type: DataTypes.INTEGER, defaultValue: 0 },
+    isActive: { type: DataTypes.BOOLEAN, defaultValue: true },
+  },
+  { tableName: 'brands' }
+);
+
+const Subscriber = sequelize.define(
+  'Subscriber',
+  { email: { type: DataTypes.STRING(150), allowNull: false, unique: true } },
+  { tableName: 'subscribers', updatedAt: false }
+);
+
 /* ---------- RELATIONSHIPS ---------- */
+Banner.belongsTo(Shop, { foreignKey: 'shopId', as: 'shop' });
 ActivityLog.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 User.hasMany(Address, { foreignKey: 'userId', as: 'addresses' });
 UploadBatch.belongsTo(User, { foreignKey: 'userId', as: 'user' });
@@ -316,6 +398,7 @@ User.hasOne(ShopStaff, { foreignKey: 'userId', as: 'staffLink' });
 Category.belongsTo(Category, { foreignKey: 'parentId', as: 'parent' });
 Category.hasMany(Category, { foreignKey: 'parentId', as: 'children' });
 Shop.hasMany(Category, { foreignKey: 'shopId', as: 'categories' });
+Category.belongsTo(Shop, { foreignKey: 'shopId', as: 'shop' });
 
 CatalogueProduct.belongsTo(Category, { foreignKey: 'categoryId', as: 'category' });
 CatalogueProduct.belongsTo(Unit, { foreignKey: 'unitId', as: 'unit' });
@@ -354,5 +437,11 @@ module.exports = {
   UploadBatch,
   Page,
   ActivityLog,
+  Banner,
+  HomeSection,
+  BlogPost,
+  Brand,
+  Subscriber,
+  THEMES,
   ORDER_STATUSES,
 };

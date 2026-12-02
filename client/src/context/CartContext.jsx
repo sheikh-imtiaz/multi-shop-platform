@@ -62,7 +62,13 @@ export function CartProvider({ children }) {
     cart,
     busy,
     load,
-    add: (productId, qty = 1) => act(() => cartApi.add(slug, productId, qty), true),
+    // shopSlug is optional: pages that mix shops (home, all products) pass the product's shop.
+    // The header cart then switches to that shop's cart (each shop has its own cart).
+    add: (productId, qty = 1, shopSlug) => {
+      const target = shopSlug || slug;
+      if (target !== slug) setSlug(target);
+      return act(() => cartApi.add(target, productId, qty), true);
+    },
     update: (itemId, qty) => act(() => cartApi.update(slug, itemId, qty)),
     remove: (itemId) => act(() => cartApi.remove(slug, itemId)),
     clear: () => act(() => cartApi.clear(slug), 'Cart cleared'),
