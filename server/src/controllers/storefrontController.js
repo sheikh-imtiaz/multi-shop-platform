@@ -116,3 +116,26 @@ module.exports.product = asyncHandler(async (req, res) => {
   if (!p) throw new AppError('Product not found', 404);
   ok(res, { product: { ...publicProduct(p), category: p.category } });
 });
+
+// GET /api/deals?type=sale|new&limit=10  -> products from all active shops for the home page
+//   sale = products with a sale price (biggest discount first); new = newest products
+module.exports.deals = asyncHandler(async (req, res) => {
+  const limit = Math.min(Number(req.query.limit) || 10, 30);
+  const where = { isActive: true, stock: { [Op.gt]: 0 } };
+  if (req.query.type !== 'new') where.salePrice = { [Op.ne]: null };
+  const rows = await Product.findAll({
+    where,
+    include: [
+      { model: Shop, as: 'shop', where: { status: 'active' }, attributes: ['name', 'slug'] },
+      { model: Unit, as: 'unit', attributes: ['code', 'name'] },
+    ],
+    order: [['createdAt', 'DESC']],
+    // Read extra rows, then sort by discount in JavaScript (works the same on MySQL and SQLite)
+    limit: limit * 3,
+  });
+  let items = rows.map((p) => ({ ...publicProduct(p), shop: { name: p.shop.name, slug: p.shop.slug } }));
+  if (req.query.type !== 'new') {
+    items = items.filter((i) => i.finalPrice < i.price).sort((a, b) => b.price - b.finalPrice - (a.price - a.finalPrice) || (b.price - b.finalPrice) / b.price - (a.price - a.finalPrice) / a.price);
+  }
+  ok(res, { items: items.slice(0, limit) });
+});

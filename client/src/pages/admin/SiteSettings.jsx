@@ -52,7 +52,8 @@ export function Settings() {
         <h2 className="font-semibold">General</h2>
         <Input label="Platform name" value={values.platformName} onChange={set('platformName')} />
         <Input label="Logo URL (optional)" value={values.logo} onChange={set('logo')} />
-        <Input label="Contact email (shown in the footer)" type="email" value={values.contactEmail} onChange={set('contactEmail')} />
+        <Input label="Contact email (shown in the top bar and footer)" type="email" value={values.contactEmail} onChange={set('contactEmail')} />
+        <Input label="Customer support phone (shown in the header and footer)" value={values.contactPhone || ''} onChange={set('contactPhone')} />
       </div>
 
       {TEMPLATES.map((t) => (

@@ -10,8 +10,8 @@ services:
     branch: main
     # Deploy only after the GitHub Actions tests pass (see .github/workflows/ci.yml)
     autoDeployTrigger: checksPass
-    # 1. build the React site  2. install the API packages
-    # buildCommand: cd client && npm ci && npm run build && cd ../server && npm ci --omit=dev
+    # 1. build the React site (--include=dev: Vite is a dev tool, and NODE_ENV=production would skip it)
+    # 2. install the API packages
     buildCommand: cd client && npm ci --include=dev && npm run build && cd ../server && npm ci --omit=dev
     # create missing tables, add admin + demo data (only the first time), start the API
     startCommand: cd server && npm run start:render

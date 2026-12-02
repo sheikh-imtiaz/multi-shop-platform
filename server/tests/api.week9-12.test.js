@@ -196,7 +196,7 @@ d('Weeks 9-12 API flow', () => {
     expect(res.body.data.settings.platformName).toBe('Kiwi Market');
     expect(res.body.data.settings.hacker).toBeUndefined();
     const pub = await request(app).get('/api/settings/public');
-    expect(pub.body.data.settings).toEqual({ platformName: 'Kiwi Market', logo: '', contactEmail: '' });
+    expect(pub.body.data.settings).toEqual({ platformName: 'Kiwi Market', logo: '', contactEmail: '', contactPhone: '' });
 
     mails.length = 0;
     const o = await placeOrder(buyer, [[bread, 1]]);

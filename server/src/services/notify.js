@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS = {
   platformName: 'ShopHub',
   logo: '',
   contactEmail: '',
+  contactPhone: '',
   'email.order_status.subject': 'Order {{orderNumber}}: {{statusLabel}}',
   'email.order_status.body':
     'Hi {{name}},\n\nYour order {{orderNumber}} from {{shopName}} is now: {{statusLabel}}.\n{{note}}\n\nTrack your order: {{trackUrl}}\n\nThanks,\n{{platformName}}',
@@ -15,7 +16,7 @@ const DEFAULT_SETTINGS = {
   'email.order_changed.body':
     'Hi {{name}},\n\n{{shopName}} had to change your order {{orderNumber}}:\n{{changes}}\n\nNew total: ${{total}}\n\nTrack your order: {{trackUrl}}',
 };
-const PUBLIC_KEYS = ['platformName', 'logo', 'contactEmail'];
+const PUBLIC_KEYS = ['platformName', 'logo', 'contactEmail', 'contactPhone'];
 
 const STATUS_LABELS = {
   placed: 'Placed',

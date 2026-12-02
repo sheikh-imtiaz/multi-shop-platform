@@ -9,6 +9,7 @@ const { authenticate, authorize, optionalAuth } = require('../middleware/auth');
 const { validate } = require('../middleware/common');
 
 /* Storefront (public) */
+router.get('/deals', storefront.deals);
 router.get('/shops/:slug/categories', storefront.categories);
 router.get('/shops/:slug/products', storefront.products);
 router.get('/shops/:slug/products/:id', [param('id').isInt()], validate, storefront.product);

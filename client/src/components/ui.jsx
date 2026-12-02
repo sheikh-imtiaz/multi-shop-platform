@@ -2,15 +2,18 @@
 // Keeping them here means every page looks the same and pages stay short.
 
 export function Button({ variant = 'primary', className = '', loading, children, ...props }) {
+  // Square corners and uppercase text match the shop theme
   const styles = {
-    primary: 'bg-brand-600 text-white hover:bg-brand-700',
+    primary: 'bg-brand-600 text-white hover:bg-brand-700 uppercase',
+    dark: 'bg-ink-900 text-white hover:bg-black uppercase',
+    outline: 'bg-white text-gray-900 border border-gray-300 hover:border-gray-900 uppercase',
     secondary: 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50',
-    danger: 'bg-red-600 text-white hover:bg-red-700',
-    link: 'text-brand-700 hover:underline px-0 py-0',
+    danger: 'bg-red-700 text-white hover:bg-red-800',
+    link: 'text-brand-600 hover:underline px-0 py-0',
   };
   return (
     <button
-      className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50 ${styles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-sm px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 ${styles[variant]} ${className}`}
       disabled={loading || props.disabled}
       {...props}
     >
@@ -58,7 +61,7 @@ export function Textarea({ label, className = '', ...props }) {
 // columns: [{ key, title, render?(row) }]
 export function Table({ columns, rows, loading, empty = 'No records found' }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+    <div className="overflow-x-auto border border-gray-200 bg-white">
       <table className="min-w-full divide-y divide-gray-200 text-sm">
         <thead className="bg-gray-50">
           <tr>
@@ -105,7 +108,7 @@ export function Modal({ open, title, onClose, children, footer }) {
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       {/* stopPropagation: clicking inside the box should not close it */}
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-sm bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b px-5 py-3">
           <h3 className="font-semibold">{title}</h3>
           <button onClick={onClose} className="text-xl text-gray-400 hover:text-gray-600" aria-label="Close">

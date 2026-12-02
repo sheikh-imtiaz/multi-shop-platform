@@ -150,6 +150,15 @@ d('Weeks 5-8 API flow', () => {
     expect(detail.body.data.product.finalPrice).toBe(3.99);
   });
 
+  test('home page deals across shops', async () => {
+    const sale = await request(app).get('/api/deals');
+    expect(sale.status).toBe(200);
+    sale.body.data.items.forEach((i) => expect(i.finalPrice).toBeLessThan(i.price));
+    expect(sale.body.data.items[0].shop.slug).toBe('kiwi-mart');
+    const fresh = await request(app).get('/api/deals?type=new&limit=2');
+    expect(fresh.body.data.items.length).toBeLessThanOrEqual(2);
+  });
+
   test('guest cart: add, stock limit, update, then merge on login', async () => {
     const g = { 'X-Cart-Session': GUEST };
     expect((await request(app).get('/api/cart/kiwi-mart')).status).toBe(400); // no session

@@ -145,6 +145,7 @@ export const storefrontApi = {
   products: (slug, params) => get(`/shops/${slug}/products`, params),
   product: (slug, id) => get(`/shops/${slug}/products/${id}`),
   checkoutOptions: (slug) => get(`/shops/${slug}/checkout-options`),
+  deals: (params) => get('/deals', params),
 };
 
 export const cartApi = {
