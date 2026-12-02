@@ -52,4 +52,9 @@ function pick(obj, keys) {
   return out;
 }
 
-module.exports = { AppError, asyncHandler, ok, getPagination, paged, slugify, pick };
+// 7. cleanEmail: " Imti.H@Gmail.com " -> "imti.h@gmail.com"
+//    Only trims and lowercases. (express-validator's normalizeEmail also removed dots from Gmail
+//    addresses, so an email saved with dots could never log in.)
+const cleanEmail = (value) => String(value || '').trim().toLowerCase();
+
+module.exports = { AppError, asyncHandler, ok, getPagination, paged, slugify, pick, cleanEmail };

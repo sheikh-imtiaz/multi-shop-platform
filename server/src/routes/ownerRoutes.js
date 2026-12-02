@@ -1,5 +1,6 @@
 // /api/owner/*  -> shop owner and shop staff
 const router = require('express').Router();
+const { cleanEmail } = require('../utils/helpers');
 const { body, param } = require('express-validator');
 const shops = require('../controllers/shopController');
 const staff = require('../controllers/staffController');
@@ -55,7 +56,7 @@ router.get('/staff', ownerOnly, staff.list);
 router.post(
   '/staff',
   ownerOnly,
-  [body('name').trim().notEmpty(), body('email').isEmail().normalizeEmail(), body('password').isLength({ min: 8 })],
+  [body('name').trim().notEmpty(), body('email').isEmail().customSanitizer(cleanEmail), body('password').isLength({ min: 8 })],
   validate,
   staff.create
 );

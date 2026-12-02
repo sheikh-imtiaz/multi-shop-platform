@@ -1,6 +1,7 @@
 // Week 2 - Authentication (Feature Breakdown S1)
 const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
+const { normalizeEmail } = require('validator');
 const { User } = require('../models');
 const { AppError, asyncHandler, ok } = require('../utils/helpers');
 const tokens = require('../utils/tokens');
@@ -64,7 +65,10 @@ exports.verifyEmail = asyncHandler(async (req, res) => {
 // POST /api/auth/login  { email, password }
 exports.login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
-  const user = await User.scope('withSecrets').findOne({ where: { email } });
+  let user = await User.scope('withSecrets').findOne({ where: { email } });
+  // Accounts made before the email fix may be saved in the old form (Gmail dots removed)
+  const oldForm = normalizeEmail(email);
+  if (!user && oldForm && oldForm !== email) user = await User.scope('withSecrets').findOne({ where: { email: oldForm } });
 
   // Same message for "no user" and "wrong password" so attackers cannot test which emails exist
   if (!user) throw new AppError('Invalid email or password', 401);

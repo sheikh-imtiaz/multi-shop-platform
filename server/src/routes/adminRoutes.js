@@ -1,5 +1,6 @@
 // /api/admin/*  -> only admin users
 const router = require('express').Router();
+const { cleanEmail } = require('../utils/helpers');
 const { body, param } = require('express-validator');
 const users = require('../controllers/userController');
 const shops = require('../controllers/shopController');
@@ -22,7 +23,7 @@ router.post(
   '/users',
   [
     body('name').trim().notEmpty(),
-    body('email').isEmail().normalizeEmail(),
+    body('email').isEmail().customSanitizer(cleanEmail),
     body('password').isLength({ min: 8 }),
     body('role').isIn(['admin', 'owner']),
   ],
@@ -31,7 +32,7 @@ router.post(
 );
 router.put(
   '/users/:id',
-  [idParam, body('email').optional().isEmail().normalizeEmail(), body('role').optional().isIn(['admin', 'owner', 'staff', 'buyer'])],
+  [idParam, body('email').optional().isEmail().customSanitizer(cleanEmail), body('role').optional().isIn(['admin', 'owner', 'staff', 'buyer'])],
   validate,
   users.update
 );

@@ -1,5 +1,6 @@
 // /api/auth/*  and  /api/profile/*
 const router = require('express').Router();
+const { cleanEmail } = require('../utils/helpers');
 const { body } = require('express-validator');
 const auth = require('../controllers/authController');
 const profile = require('../controllers/profileController');
@@ -20,7 +21,7 @@ router.post(
   '/auth/register',
   [
     body('name').trim().notEmpty().withMessage('Name is required'),
-    body('email').isEmail().withMessage('Valid email is required').normalizeEmail(),
+    body('email').isEmail().withMessage('Valid email is required').customSanitizer(cleanEmail),
     body('phone').optional({ values: 'falsy' }).isLength({ max: 30 }),
     body('role').optional().isIn(['owner', 'buyer']),
     passwordRule('password'),
@@ -31,13 +32,13 @@ router.post(
 router.post('/auth/verify-email', [body('token').notEmpty()], validate, auth.verifyEmail);
 router.post(
   '/auth/login',
-  [body('email').isEmail().normalizeEmail(), body('password').notEmpty()],
+  [body('email').isEmail().customSanitizer(cleanEmail), body('password').notEmpty()],
   validate,
   auth.login
 );
 router.post('/auth/refresh', auth.refresh);
 router.post('/auth/logout', authenticate, auth.logout);
-router.post('/auth/forgot-password', [body('email').isEmail().normalizeEmail()], validate, auth.forgotPassword);
+router.post('/auth/forgot-password', [body('email').isEmail().customSanitizer(cleanEmail)], validate, auth.forgotPassword);
 router.post('/auth/reset-password', [body('token').notEmpty(), passwordRule('password')], validate, auth.resetPassword);
 router.post(
   '/auth/change-password',
