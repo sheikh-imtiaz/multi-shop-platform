@@ -25,7 +25,7 @@ export const authApi = {
   verifyEmail: (token) => post('/auth/verify-email', { token }),
   login: (body) => post('/auth/login', body),
   logout: () => post('/auth/logout'),
-  forgotPassword: (email) => post('/auth/forgot-password', { email }),
+  forgotPassword: (email, captchaToken) => post('/auth/forgot-password', { email, captchaToken }),
   resetPassword: (token, password) => post('/auth/reset-password', { token, password }),
   changePassword: (body) => post('/auth/change-password', body),
 };
@@ -175,7 +175,8 @@ export const ownerOrdersApi = {
   list: (params) => get('/owner/orders', params),
   alerts: (since) => get('/owner/orders/alerts', { since }),
   view: (id) => get(`/owner/orders/${id}`),
-  setStatus: (id, status, note) => patch(`/owner/orders/${id}/status`, { status, note }),
+  // code = the buyer's 6-digit completion code (needed only for 'completed')
+  setStatus: (id, status, note, code) => patch(`/owner/orders/${id}/status`, { status, note, code }),
   editItems: (id, items) => put(`/owner/orders/${id}/items`, { items }),
   setPaid: (id, paid) => patch(`/owner/orders/${id}/paid`, { paid }),
 };
@@ -247,3 +248,12 @@ export const subscribersApi = {
 };
 
 export const featureProduct = (id, isFeatured) => patch(`/owner/products/${id}/featured`, { isFeatured });
+
+/* ===== Notifications (bell) ===== */
+export const notificationsApi = {
+  list: (params) => get('/notifications', params),
+  unread: () => get('/notifications/unread-count'),
+  read: (id) => patch(`/notifications/${id}/read`),
+  readAll: () => post('/notifications/read-all'),
+  clearOld: () => del('/notifications/old'),
+};

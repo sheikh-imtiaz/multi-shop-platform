@@ -199,6 +199,12 @@ const Order = sequelize.define(
     paymentMethod: { type: DataTypes.ENUM('pay_at_pickup', 'pay_on_delivery', 'online'), defaultValue: 'pay_at_pickup' },
     paymentStatus: { type: DataTypes.ENUM('unpaid', 'paid'), defaultValue: 'unpaid' },
     status: { type: DataTypes.ENUM(...ORDER_STATUSES), allowNull: false, defaultValue: 'placed' },
+    // Completion code: 6 digits the buyer gives to the shop / delivery person.
+    // Stored ENCRYPTED; only the buyer's own pages and emails show it. Completing needs it.
+    completionCode: DataTypes.STRING(200),
+    codeAttempts: { type: DataTypes.INTEGER, defaultValue: 0 }, // wrong tries in a row
+    codeLockedUntil: DataTypes.DATE, // too many wrong tries -> locked for a while
+    completedAt: DataTypes.DATE,
   },
   { tableName: 'orders', indexes: [{ fields: ['shopId', 'createdAt'] }, { fields: ['buyerId'] }, { fields: ['status'] }] }
 );
@@ -382,7 +388,22 @@ const Subscriber = sequelize.define(
   { tableName: 'subscribers', updatedAt: false }
 );
 
+/* ---------- IN-APP NOTIFICATIONS (bell icon) ---------- */
+const Notification = sequelize.define(
+  'Notification',
+  {
+    userId: { type: DataTypes.INTEGER, allowNull: false },
+    type: { type: DataTypes.STRING(40), allowNull: false }, // order_new, order_status, shop_approved ...
+    title: { type: DataTypes.STRING(150), allowNull: false },
+    body: DataTypes.STRING(500),
+    link: DataTypes.STRING(255), // page to open when clicked, e.g. /owner/orders/12
+    readAt: DataTypes.DATE,
+  },
+  { tableName: 'notifications', updatedAt: false, indexes: [{ fields: ['userId', 'readAt'] }] }
+);
+
 /* ---------- RELATIONSHIPS ---------- */
+User.hasMany(Notification, { foreignKey: 'userId', as: 'notifications' });
 Banner.belongsTo(Shop, { foreignKey: 'shopId', as: 'shop' });
 ActivityLog.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 User.hasMany(Address, { foreignKey: 'userId', as: 'addresses' });
@@ -442,6 +463,7 @@ module.exports = {
   BlogPost,
   Brand,
   Subscriber,
+  Notification,
   THEMES,
   ORDER_STATUSES,
 };

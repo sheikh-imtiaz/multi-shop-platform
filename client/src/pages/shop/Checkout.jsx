@@ -8,6 +8,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../components/Toast';
 import { Button, Input, Select, Textarea } from '../../components/ui';
+import { CompletionCode } from '../../components/orders';
+import { toItem, track } from '../../lib/analytics';
 
 const formatPrice = (n) => `$${Number(n).toFixed(2)}`;
 const EMPTY_ADDRESS = { line1: '', suburb: '', city: '', postcode: '' };
@@ -19,6 +21,11 @@ export function Checkout() {
   const { user } = useAuth();
   const { cart, load, reset } = useCart();
   const isBuyer = user?.role === 'buyer';
+  // Analytics: started checkout (once per page visit)
+  useEffect(() => {
+    track('begin_checkout', { currency: 'NZD', value: Number(cart.subtotal || 0), shop: slug });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [options, setOptions] = useState(null);
   const [addresses, setAddresses] = useState([]);
@@ -92,6 +99,16 @@ export function Checkout() {
         await addressesApi.create(form.address).catch(() => {});
       }
       const res = await checkoutApi.place(slug, payload());
+      const o = res.data.order;
+      track('purchase', {
+        transaction_id: o.orderNumber,
+        currency: 'NZD',
+        value: Number(o.total),
+        shipping: Number(o.deliveryFee || 0),
+        affiliation: o.shop?.name,
+        fulfilment: o.fulfilment,
+        items: (o.items || []).map((i) => toItem(i, i.quantity)),
+      });
       reset();
       navigate('/order-success', { replace: true, state: { order: res.data.order } });
     } catch (err) {
@@ -225,6 +242,7 @@ export function OrderSuccess() {
           Order number <b>{order.orderNumber}</b>. We sent a confirmation to {order.email}.
         </p>
       </div>
+      <div className="mt-4"><CompletionCode code={order.completionCode} fulfilment={order.fulfilment} /></div>
       <div className="card mt-4 space-y-2 text-sm">
         <p><b>{order.shop.name}</b> {order.shop.phone && `· ${order.shop.phone}`}</p>
         {order.fulfilment === 'pickup' ? (

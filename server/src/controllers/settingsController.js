@@ -5,7 +5,21 @@ const { AppError, asyncHandler, ok, getPagination, paged, pick, slugify } = requ
 const { getSettings, getPublicSettings, saveSettings, DEFAULT_SETTINGS } = require('../services/notify');
 
 /* ===== Settings ===== */
-exports.publicSettings = asyncHandler(async (req, res) => ok(res, { settings: await getPublicSettings() }));
+exports.publicSettings = asyncHandler(async (req, res) => {
+  const e = process.env;
+  ok(res, {
+    settings: await getPublicSettings(),
+    integrations: {
+      // Cloudflare Turnstile widget key (public). Empty = no captcha.
+      captchaSiteKey: e.TURNSTILE_SECRET_KEY ? e.TURNSTILE_SITE_KEY || '' : '',
+      // Firebase web config is public by design (it identifies the project; security is in Firebase rules).
+      // Set in Render's Environment, so no rebuild is needed to turn analytics on.
+      firebase: e.FIREBASE_API_KEY && e.FIREBASE_MEASUREMENT_ID
+        ? { apiKey: e.FIREBASE_API_KEY, authDomain: e.FIREBASE_AUTH_DOMAIN, projectId: e.FIREBASE_PROJECT_ID, appId: e.FIREBASE_APP_ID, measurementId: e.FIREBASE_MEASUREMENT_ID }
+        : null,
+    },
+  });
+});
 exports.getAll = asyncHandler(async (req, res) => ok(res, { settings: await getSettings(), defaults: DEFAULT_SETTINGS }));
 exports.save = asyncHandler(async (req, res) => ok(res, { settings: await saveSettings(req.body || {}) }, 'Settings saved'));
 

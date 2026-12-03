@@ -120,3 +120,19 @@ export function BarChart({ rows, format = (v) => v }) {
     </div>
   );
 }
+
+// Day-of-handover box for the buyer: the 6-digit code the shop or driver must type to complete the order.
+// Only buyer pages get this (the server never sends the code to shop owners, staff or admins).
+export function CompletionCode({ code, fulfilment }) {
+  if (!code) return null;
+  return (
+    <div className="border-2 border-dashed border-brand-600 bg-brand-50 p-4 text-center">
+      <p className="text-sm font-medium uppercase tracking-wide text-brand-700">Your order code</p>
+      <p className="my-1 font-mono text-4xl font-bold tracking-[0.3em] text-gray-900">{code}</p>
+      <p className="text-sm text-gray-700">
+        Give this code to the {fulfilment === 'delivery' ? 'delivery driver' : 'shop staff'} only when you have your order.
+        They cannot complete the order without it. Never share it before that.
+      </p>
+    </div>
+  );
+}

@@ -3,7 +3,7 @@ const { Op } = require('sequelize');
 const { Shop, User } = require('../models');
 const { AppError, asyncHandler, ok, getPagination, paged, slugify, pick } = require('../utils/helpers');
 const { fileUrl } = require('../middleware/upload');
-const { sendMail } = require('../config/mail');
+const { notifyUser, notifyAdmins } = require('../services/notify');
 
 const DETAIL_FIELDS = ['name', 'address', 'phone', 'openingHours'];
 
@@ -39,9 +39,9 @@ async function findShop(id) {
   return shop;
 }
 
-async function emailOwner(shop, subject, text) {
-  const owner = shop.owner || (await User.findByPk(shop.ownerId));
-  if (owner) await sendMail({ to: owner.email, subject, html: `<p>${text}</p>` });
+// Bell + email to the shop owner (account emails: sent even if order emails are off)
+async function emailOwner(shop, subject, text, link = '/owner/shop') {
+  await notifyUser(shop.ownerId, { type: 'shop', title: subject, body: text, link, buttonText: 'Open my shop', force: true });
 }
 
 /* ===== OWNER ===== */
@@ -63,6 +63,8 @@ exports.createMyShop = asyncHandler(async (req, res) => {
   if (await isSlugTaken(slug)) throw new AppError('This shop URL is already taken', 409);
 
   const shop = await Shop.create({ ...readDetails(req), slug, ownerId: req.user.id, status: 'pending' });
+  await emailOwner(shop, 'Your shop is waiting for approval', `Thanks! "${shop.name}" was sent to the admin. You will get an email when it goes live. You can add products now.`, '/owner/products');
+  await notifyAdmins({ type: 'shop_pending', title: 'New shop waiting for approval', body: `"${shop.name}" by ${req.user.name} (${req.user.email}).`, link: '/admin/shops', buttonText: 'Review shops' });
   ok(res, { shop }, 'Shop created. It will go live after admin approval.', 201);
 });
 

@@ -54,3 +54,25 @@ services:
         sync: false
       - key: DEMO_PASSWORD
         sync: false
+      # ---- Optional integrations (leave empty to turn off). Add them in Render > Environment. ----
+      # Email through Brevo's API (free Render blocks SMTP ports). See docs/INTEGRATIONS.md
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM # e.g. ShopHub <your-verified-email@gmail.com>
+        sync: false
+      # Captcha on sign-up and forgot password (Cloudflare Turnstile)
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      # Google Analytics through Firebase (web app config)
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_APP_ID
+        sync: false
+      - key: FIREBASE_MEASUREMENT_ID
+        sync: false

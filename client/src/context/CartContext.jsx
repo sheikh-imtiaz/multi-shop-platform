@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { cartApi } from '../api';
 import { cartSessionId, errorMessage } from '../api/client';
 import { useAuth } from './AuthContext';
+import { toItem, track } from '../lib/analytics';
 import { useToast } from '../components/Toast';
 
 const CartContext = createContext(null);
@@ -42,11 +43,12 @@ export function CartProvider({ children }) {
   }, [user, slug, load]);
 
   // Run a cart action, update the cart from the server's answer, show errors as toasts
-  const act = async (fn, successMessage) => {
+  const act = async (fn, successMessage, after) => {
     setBusy(true);
     try {
       const res = await fn();
       setCart(res.data.cart);
+      after?.(res.data.cart);
       if (successMessage) toast.success(successMessage === true ? res.message : successMessage);
       return true;
     } catch (err) {
@@ -67,10 +69,18 @@ export function CartProvider({ children }) {
     add: (productId, qty = 1, shopSlug) => {
       const target = shopSlug || slug;
       if (target !== slug) setSlug(target);
-      return act(() => cartApi.add(target, productId, qty), true);
+      // Analytics: add_to_cart with the product details from the updated cart
+      return act(() => cartApi.add(target, productId, qty), true, (c) => {
+        const item = c.items?.find((i) => i.productId === productId);
+        if (item) track('add_to_cart', { currency: 'NZD', value: Number(item.unitPrice || item.price || 0) * qty, items: [toItem(item, qty)] });
+      });
     },
     update: (itemId, qty) => act(() => cartApi.update(slug, itemId, qty)),
-    remove: (itemId) => act(() => cartApi.remove(slug, itemId)),
+    remove: (itemId) => {
+      const item = cart.items?.find((i) => i.id === itemId);
+      if (item) track('remove_from_cart', { currency: 'NZD', items: [toItem(item, item.quantity)] });
+      return act(() => cartApi.remove(slug, itemId));
+    },
     clear: () => act(() => cartApi.clear(slug), 'Cart cleared'),
     reset: () => setCart(EMPTY), // after an order is placed
   };

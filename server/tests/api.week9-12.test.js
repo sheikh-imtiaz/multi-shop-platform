@@ -80,7 +80,9 @@ d('Weeks 9-12 API flow', () => {
     expect(view.body.data.order.nextStatuses).toEqual(['ready', 'cancelled']);
     await request(app).patch(`/api/owner/orders/${id}/status`).set(owner).send({ status: 'ready', note: 'At the counter' });
     await request(app).patch(`/api/owner/orders/${id}/paid`).set(owner).send({ paid: true });
-    const done = await request(app).patch(`/api/owner/orders/${id}/status`).set(owner).send({ status: 'completed' });
+    // Completing needs the buyer's code (only the buyer's own order page shows it)
+    const code = (await request(app).get(`/api/orders/my/${o.orderNumber}`).set(buyer)).body.data.order.completionCode;
+    const done = await request(app).patch(`/api/owner/orders/${id}/status`).set(owner).send({ status: 'completed', code });
     expect(done.body.data.order.history.map((h) => h.status)).toEqual(['placed', 'accepted', 'packed', 'ready', 'completed']);
     expect(done.body.data.order.paymentStatus).toBe('paid');
     expect(mails).toHaveLength(4);
@@ -152,8 +154,10 @@ d('Weeks 9-12 API flow', () => {
     mails.length = 0;
     const o = await placeOrder(buyer, [[bread, 1]]);
     await request(app).patch(`/api/owner/orders/${await orderId(o.orderNumber)}/status`).set(owner).send({ status: 'accepted' });
-    expect(mails.map((x) => x.to)).toEqual(['owner@t.nz']); // only the shop's new-order email
     await request(app).put('/api/profile/me').set(buyer).send({ notifyEmail: true });
+    // Buyer still gets the order receipt (it carries the completion code) but no status-change email
+    expect(mails.filter((x) => x.to === 'buyer@t.nz').map((x) => x.subject)).toEqual([expect.stringMatching(/received/)]);
+    expect(mails.some((x) => x.to === 'owner@t.nz')).toBe(true);
   });
 
   test('shop dashboard and reports', async () => {

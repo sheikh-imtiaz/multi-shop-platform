@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ownerOrdersApi } from '../../api';
 import { errorMessage } from '../../api/client';
+import { track } from '../../lib/analytics';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/Toast';
 import { Button, Input, Modal, Pagination, Table, Textarea } from '../../components/ui';
@@ -140,6 +141,10 @@ export function OrderDetail() {
   const [reason, setReason] = useState('');
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Completing an order needs the code the buyer shows at pickup / delivery
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState('');
 
   const load = useCallback(() => {
     ownerOrdersApi.view(id).then((d) => setOrder(d.order)).catch((err) => toast.error(errorMessage(err)));
@@ -147,15 +152,27 @@ export function OrderDetail() {
   useEffect(() => load(), [load]);
 
   const setStatus = async (status, note) => {
+    // "Completed" never goes straight to the server: ask for the buyer's code first
+    if (status === 'completed' && !codeOpen) {
+      setCode('');
+      setCodeError('');
+      setCodeOpen(true);
+      return;
+    }
     setBusy(true);
     try {
-      const res = await ownerOrdersApi.setStatus(order.id, status, note);
+      const res = await ownerOrdersApi.setStatus(order.id, status, note, status === 'completed' ? code : undefined);
       setOrder(res.data.order);
       toast.success(res.message);
+      track(status === 'completed' ? 'order_completed' : 'order_status_change', { order_status: status, value: Number(order.total), currency: 'NZD' });
       setAsking(null);
       setReason('');
+      setCodeOpen(false);
     } catch (err) {
-      toast.error(errorMessage(err));
+      if (status === 'completed') {
+        setCodeError(errorMessage(err)); // wrong code / tries left / locked, shown inside the box
+        load(); // refresh tries left
+      } else toast.error(errorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -194,7 +211,7 @@ export function OrderDetail() {
         <div className="card flex flex-wrap items-center gap-2">
           {forward.map((s) => (
             <Button key={s} loading={busy} onClick={() => setStatus(s)}>
-              {s === 'accepted' ? 'Accept order' : `Mark as ${STATUS_LABELS[s].toLowerCase()}`}
+              {s === 'accepted' ? 'Accept order' : s === 'completed' ? 'Complete with buyer code' : `Mark as ${STATUS_LABELS[s].toLowerCase()}`}
             </Button>
           ))}
           {order.canEditItems && <Button variant="secondary" onClick={() => setEditing(true)}>Change items</Button>}
@@ -234,6 +251,33 @@ export function OrderDetail() {
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setAsking(null)}>Back</Button>
             <Button type="submit" variant="danger" loading={busy}>{asking === 'rejected' ? 'Reject order' : 'Cancel order'}</Button>
+          </div>
+        </form>
+      </Modal>
+      <Modal open={codeOpen} title="Enter the buyer's code" onClose={() => setCodeOpen(false)}>
+        <form onSubmit={(e) => { e.preventDefault(); setStatus('completed'); }} className="space-y-3">
+          <p className="text-sm text-gray-600">
+            Ask the buyer for the 6-digit code from their order page or email. Hand over the order only when the code is accepted.
+          </p>
+          <input
+            autoFocus
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            disabled={order.codeLocked}
+            className="w-full border-2 px-4 py-3 text-center font-mono text-3xl tracking-[0.5em] outline-none focus:border-brand-600"
+            placeholder="000000"
+            aria-label="6-digit code"
+          />
+          {codeError && <p className="text-sm text-red-600">{codeError}</p>}
+          <p className="text-xs text-gray-500">
+            {order.codeLocked ? 'Too many wrong codes. Locked for 15 minutes.' : `${order.codeTriesLeft} tries left before a 15-minute lock.`}
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => setCodeOpen(false)}>Back</Button>
+            <Button type="submit" loading={busy} disabled={code.length !== 6 || order.codeLocked}>Complete order</Button>
           </div>
         </form>
       </Modal>

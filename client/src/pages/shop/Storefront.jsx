@@ -13,6 +13,7 @@ import { useCart } from '../../context/CartContext';
 import { Pagination, confirmAction } from '../../components/ui';
 import ProductCard, { DiscountTag, ProductImage, formatPrice } from '../../components/ProductCard';
 import { Icon } from '../../components/icons';
+import { toItem, track } from '../../lib/analytics';
 
 const DAY_NAMES = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
 const PRICE_RANGES = [
@@ -120,7 +121,11 @@ export function ShopPage() {
 
   // Product search box: wait until the buyer stops typing
   useEffect(() => {
-    const t = setTimeout(() => search !== filters.q && setFilters({ q: search }), 400);
+    const t = setTimeout(() => {
+      if (search === filters.q) return;
+      setFilters({ q: search });
+      if (search.trim()) track('search', { search_term: search.trim(), shop: slug });
+    }, 400);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
@@ -325,6 +330,7 @@ export function ProductDetail() {
       .product(slug, id)
       .then((d) => {
         setProduct(d.product);
+        track('view_item', { currency: 'NZD', value: Number(d.product.finalPrice ?? d.product.price), items: [toItem({ ...d.product, shopName: slug })] });
         setRecent(readRecent().filter((x) => String(x.id) !== String(id)));
         saveRecent({ ...d.product, shop: { slug } });
         // Related: other products from the same category in this shop

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { contentApi } from '../api';
 import { assetUrl, errorMessage } from '../api/client';
 import { useToast } from './Toast';
+import { track } from '../lib/analytics';
 import { Badge, Button, Input, Modal, Select, Table, Textarea, confirmAction } from './ui';
 import { EmojiArt, THEMES, THEME_NAMES, ThemedBox } from './content';
 
@@ -80,6 +81,7 @@ export default function ContentManager({ title, help, base, fields, columns, def
       if (form.removeImage) values.removeImage = 'true';
       if (form.id) await api.update(form.id, values);
       else await api.create(values);
+      track(form.id ? 'content_update' : 'content_create', { content_type: base }); // banners, sections, blog ...
       toast.success('Saved');
       setForm(null);
       load();

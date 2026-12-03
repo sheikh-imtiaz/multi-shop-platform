@@ -3,6 +3,7 @@
 const bcrypt = require('bcryptjs');
 const { sequelize, User, ShopStaff } = require('../models');
 const { AppError, asyncHandler, ok, pick } = require('../utils/helpers');
+const { notifyUser } = require('../services/notify');
 
 // Find a staff link that belongs to THIS owner's shop
 async function findStaffLink(shopId, userId) {
@@ -38,6 +39,14 @@ exports.create = asyncHandler(async (req, res) => {
     );
     await ShopStaff.create({ shopId: req.shop.id, userId: u.id }, { transaction: t });
     return u;
+  });
+  await notifyUser(user, {
+    type: 'welcome',
+    title: `You were added to ${req.shop.name}`,
+    body: `${req.user.name} added you as staff at ${req.shop.name}. Log in with this email and the password they gave you, then change it in your profile.`,
+    link: '/login',
+    buttonText: 'Log in',
+    force: true,
   });
   ok(res, { user }, 'Staff member added', 201);
 });

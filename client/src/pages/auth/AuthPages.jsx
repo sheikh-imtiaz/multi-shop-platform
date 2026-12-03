@@ -6,6 +6,8 @@ import { errorMessage } from '../../api/client';
 import { useAuth, homeFor } from '../../context/AuthContext';
 import { useToast } from '../../components/Toast';
 import { Button, Input, Select } from '../../components/ui';
+import Captcha, { captchaRequired } from '../../components/Captcha';
+import { track } from '../../lib/analytics';
 
 // Same box around every auth form
 function AuthCard({ title, children, footer }) {
@@ -40,6 +42,7 @@ export function Login() {
     setBusy(true);
     try {
       const user = await login(form.email, form.password);
+      track('login', { method: 'email', user_role: user.role });
       toast.success(`Welcome, ${user.name}`);
       // Go back to the page the user wanted, or to their home page
       navigate(location.state?.from || homeFor(user.role), { replace: true });
@@ -71,17 +74,26 @@ export function Register() {
   const [done, setDone] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const pwError = form.password ? passwordProblem(form.password) : '';
+  // Captcha (Cloudflare Turnstile): token from the widget; each token works once
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   const submit = async (e) => {
     e.preventDefault();
     if (pwError) return;
+    if (!captchaToken && (await captchaRequired())) {
+      toast.error('Please tick the captcha box first');
+      return;
+    }
     setBusy(true);
     try {
-      const res = await authApi.register(form);
+      const res = await authApi.register({ ...form, captchaToken });
+      track('sign_up', { method: 'email', user_role: form.role });
       // Demo servers turn on auto-verify, so the account can log in at once
       setDone(res.data?.verified ? 'verified' : 'email');
     } catch (err) {
       toast.error(errorMessage(err));
+      setCaptchaReset((n) => n + 1); // get a fresh captcha for the next try
     } finally {
       setBusy(false);
     }
@@ -119,6 +131,7 @@ export function Register() {
         <Input label="Email" type="email" required value={form.email} onChange={set('email')} />
         <Input label="Phone" value={form.phone} onChange={set('phone')} />
         <Input label="Password" type="password" required value={form.password} onChange={set('password')} error={pwError} />
+        <Captcha onToken={setCaptchaToken} resetKey={captchaReset} />
         <Button type="submit" className="w-full" loading={busy}>Sign up</Button>
       </form>
     </AuthCard>
@@ -152,15 +165,22 @@ export function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!captchaToken && (await captchaRequired())) {
+      toast.error('Please tick the captcha box first');
+      return;
+    }
     setBusy(true);
     try {
-      const res = await authApi.forgotPassword(email);
+      const res = await authApi.forgotPassword(email, captchaToken);
       setMessage(res.message);
     } catch (err) {
       toast.error(errorMessage(err));
+      setCaptchaReset((n) => n + 1);
     } finally {
       setBusy(false);
     }
@@ -173,6 +193,7 @@ export function ForgotPassword() {
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <Input label="Your email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Captcha onToken={setCaptchaToken} resetKey={captchaReset} />
           <Button type="submit" className="w-full" loading={busy}>Send reset link</Button>
         </form>
       )}

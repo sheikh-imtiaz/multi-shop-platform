@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { bulkApi } from '../../api';
 import { downloadFile, errorMessage } from '../../api/client';
 import { useToast } from '../../components/Toast';
+import { track } from '../../lib/analytics';
 import { Button, Pagination, Select, Table } from '../../components/ui';
 
 const ACTION_STYLE = {
@@ -58,6 +59,7 @@ export default function BulkUpload({ scope }) {
     try {
       const res = await api.import(preview.batch.id);
       toast.success(res.message);
+      track('bulk_import', { scope, rows: res.data.batch?.importedRows ?? res.data.batch?.totalRows });
       setPreview({ ...preview, batch: res.data.batch });
       loadHistory();
     } catch (err) {

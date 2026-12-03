@@ -19,8 +19,9 @@ d('Weeks 1-4 API flow', () => {
     bcrypt = require('bcryptjs');
     // Capture emails instead of sending them, so the test can read the verify / reset links
     const mail = require('../src/config/mail');
-    jest.spyOn(mail, 'sendMail').mockImplementation(async ({ to, html }) => {
-      const m = html.match(/token=([a-f0-9]+)/);
+    jest.spyOn(mail, 'sendMail').mockImplementation(async ({ to, html, buttonUrl }) => {
+      // The verify / reset link is in the email's button
+      const m = `${html} ${buttonUrl || ''}`.match(/token=([a-f0-9]+)/);
       if (m) tokensFromMail[to] = m[1];
     });
     app = require('../src/app');

@@ -6,6 +6,7 @@ const { User } = require('../models');
 const { AppError, asyncHandler, ok } = require('../utils/helpers');
 const tokens = require('../utils/tokens');
 const { sendMail } = require('../config/mail');
+const { notifyUser, notifyAdmins, esc } = require('../services/notify');
 
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MINUTES = 15;
@@ -41,12 +42,29 @@ exports.register = asyncHandler(async (req, res) => {
     emailVerified: process.env.AUTO_VERIFY_EMAIL === 'true',
   });
 
-  const link = `${process.env.CLIENT_URL}/verify-email?token=${verifyToken}`;
-  await sendMail({
-    to: email,
-    subject: 'Verify your email',
-    html: `<p>Hi ${name},</p><p>Please verify your email: <a href="${link}">${link}</a></p>`,
-  });
+  if (user.emailVerified) {
+    // Demo mode: no link needed, so send a welcome email instead
+    await notifyUser(user, {
+      type: 'welcome',
+      title: 'Welcome to ShopHub',
+      body: user.role === 'owner' ? 'Your account is ready. Log in and create your shop.' : 'Your account is ready. Find a local shop and start shopping.',
+      link: user.role === 'owner' ? '/owner/shop' : '/',
+      buttonText: user.role === 'owner' ? 'Create my shop' : 'Start shopping',
+      force: true,
+    });
+  } else {
+    const link = `${process.env.CLIENT_URL}/verify-email?token=${verifyToken}`;
+    await sendMail({
+      to: email,
+      subject: 'Verify your email',
+      html: `<p>Hi ${esc(name)},</p><p>Welcome! Please confirm your email address to finish creating your account.</p>`,
+      buttonText: 'Verify my email',
+      buttonUrl: link,
+    });
+  }
+  if (user.role === 'owner') {
+    await notifyAdmins({ type: 'new_owner', title: 'New shop owner signed up', body: `${name} (${email}) created an owner account.`, link: '/admin/users?role=owner', email: false });
+  }
 
   const message = user.emailVerified ? 'Account created. You can log in now.' : 'Account created. Please check your email to verify your account.';
   ok(res, { user, verified: user.emailVerified }, message, 201);
@@ -137,7 +155,9 @@ exports.forgotPassword = asyncHandler(async (req, res) => {
     await sendMail({
       to: user.email,
       subject: 'Reset your password',
-      html: `<p>Click to reset your password (valid for 1 hour): <a href="${link}">${link}</a></p>`,
+      html: `<p>Someone asked to reset the password for this account. Click the button to choose a new password. The link works for 1 hour.</p><p>If this was not you, ignore this email.</p>`,
+      buttonText: 'Reset password',
+      buttonUrl: link,
     });
   }
   // Always the same answer, whether the email exists or not
@@ -158,6 +178,7 @@ exports.resetPassword = asyncHandler(async (req, res) => {
   user.lockUntil = null;
   user.refreshTokenHash = null; // log out other devices
   await user.save();
+  await notifyUser(user, { type: 'security', title: 'Your password was reset', body: 'Your password was reset with a link sent to this email. If this was not you, contact support now.', force: true });
   ok(res, null, 'Password changed. Please log in.');
 });
 
@@ -168,5 +189,7 @@ exports.changePassword = asyncHandler(async (req, res) => {
   if (!match) throw new AppError('Current password is wrong', 400);
   user.passwordHash = await bcrypt.hash(req.body.newPassword, 10);
   await user.save();
+  // Security email: always sent, so the owner of the account knows if someone else did this
+  await notifyUser(user, { type: 'security', title: 'Your password was changed', body: 'Your password was just changed. If this was not you, reset your password now and contact support.', link: '/forgot-password', buttonText: 'Reset password', force: true });
   ok(res, null, 'Password changed');
 });

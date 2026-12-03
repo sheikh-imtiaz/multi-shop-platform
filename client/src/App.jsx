@@ -9,6 +9,7 @@ import { AllProducts, BlogList, BlogPost } from './pages/Browse';
 import Homepage from './pages/admin/Homepage';
 import Promotions from './pages/owner/Promotions';
 import Profile from './pages/Profile';
+import { NotificationsPage } from './components/Notifications';
 import Users from './pages/admin/Users';
 import Shops from './pages/admin/Shops';
 import Units from './pages/admin/Units';
@@ -59,6 +60,7 @@ export default function App() {
         {/* Any logged-in user */}
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<Profile />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
         </Route>
 
         {/* Buyer */}

@@ -9,7 +9,11 @@ const { Op } = require('sequelize');
 const { sequelize, Order, OrderItem, OrderStatusHistory, Product, Shop, User, CartItem, Cart } = require('../models');
 const { AppError, asyncHandler, ok, getPagination, paged } = require('../utils/helpers');
 const { money, effectivePrice } = require('../utils/pricing');
-const { sendOrderEmail, STATUS_LABELS } = require('../services/notify');
+const { sendOrderEmail, STATUS_LABELS, bellForBuyer, notifyShopTeam, notifyUser, orderCode } = require('../services/notify');
+const { newCode, encrypt, sameCode } = require('../utils/codes');
+
+const MAX_CODE_TRIES = 5;
+const CODE_LOCK_MINUTES = 15;
 
 // Next allowed statuses for the shop
 const NEXT = {
@@ -37,8 +41,18 @@ function nextStatuses(order) {
   return NEXT[order.status].filter((s) => !(s === 'ready' && order.fulfilment === 'delivery') && !(s === 'out_for_delivery' && order.fulfilment === 'pickup'));
 }
 
+// Orders made before completion codes existed get one the first time it is needed
+async function ensureCode(order) {
+  if (!order.completionCode) await order.update({ completionCode: encrypt(newCode()) });
+  return orderCode(order);
+}
+
+// Shop and admin view of an order. The completion code is NEVER included here.
 const present = (order) => {
   const o = order.toJSON();
+  delete o.completionCode;
+  o.codeLocked = Boolean(o.codeLockedUntil && new Date(o.codeLockedUntil) > new Date());
+  o.codeTriesLeft = Math.max(0, MAX_CODE_TRIES - (o.codeAttempts || 0));
   o.history = (o.history || []).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
   o.customer = o.buyer ? { name: o.buyer.name, email: o.buyer.email, phone: o.buyer.phone } : { name: o.guestName, email: o.guestEmail, phone: o.guestPhone };
   o.nextStatuses = nextStatuses(order);
@@ -63,10 +77,36 @@ async function returnStock(order, t) {
 async function changeStatus(order, status, userId, note) {
   await sequelize.transaction(async (t) => {
     if (['rejected', 'cancelled'].includes(status)) await returnStock(order, t);
-    await order.update({ status }, { transaction: t });
+    await order.update({ status, ...(status === 'completed' ? { completedAt: new Date() } : {}) }, { transaction: t });
     await OrderStatusHistory.create({ orderId: order.id, status, note: note || null, changedBy: userId }, { transaction: t });
   });
   await sendOrderEmail('order_status', order, order.shop, { note: note ? `Note: ${note}` : '' });
+  await bellForBuyer(order, `Order ${order.orderNumber}: ${STATUS_LABELS[status]}`, note || `${order.shop.name} updated your order.`);
+}
+
+// Completing an order needs the buyer's 6-digit code. There is no way around this,
+// for owners, staff or admins. After 5 wrong tries the order is locked for 15 minutes.
+async function checkCompletionCode(order, code) {
+  if (order.codeLockedUntil && new Date(order.codeLockedUntil) > new Date()) {
+    const mins = Math.ceil((new Date(order.codeLockedUntil) - Date.now()) / 60000);
+    throw new AppError(`Too many wrong codes. Try again in ${mins} minute(s).`, 423);
+  }
+  if (!order.completionCode) {
+    // Old order without a code: make one and send it to the buyer now
+    const fresh = await ensureCode(order);
+    if (order.buyerId) await notifyUser(order.buyerId, { type: 'order_code', title: `Completion code for ${order.orderNumber}`, body: `Give this code to the shop: ${fresh}`, link: `/account/orders/${order.orderNumber}`, force: true });
+    throw new AppError('This order had no completion code. A code was just sent to the buyer. Ask them for it.', 400);
+  }
+  const clean = String(code || '').replace(/\D/g, '');
+  if (!clean) throw new AppError('Enter the 6-digit code from the buyer', 400);
+  if (!sameCode(clean, orderCode(order))) {
+    const attempts = (order.codeAttempts || 0) + 1;
+    const locked = attempts >= MAX_CODE_TRIES;
+    await order.update({ codeAttempts: locked ? 0 : attempts, codeLockedUntil: locked ? new Date(Date.now() + CODE_LOCK_MINUTES * 60000) : null });
+    if (locked) throw new AppError(`Wrong code. Too many tries: locked for ${CODE_LOCK_MINUTES} minutes.`, 423);
+    throw new AppError(`Wrong code. ${MAX_CODE_TRIES - attempts} tries left.`, 400);
+  }
+  await order.update({ codeAttempts: 0, codeLockedUntil: null });
 }
 
 // Filters shared by owner and admin lists: ?status=&q=&from=&to=
@@ -104,6 +144,7 @@ async function listOrders(where, query, extraInclude = []) {
   const rows = result.rows.map((o) => {
     const j = o.toJSON();
     j.customerName = j.buyer ? j.buyer.name : j.guestName;
+    delete j.completionCode; // never in lists
     return j;
   });
   return paged({ count: result.count, rows }, page, limit);
@@ -143,7 +184,8 @@ exports.updateStatus = asyncHandler(async (req, res) => {
   }
   if (status === 'rejected' && !note) throw new AppError('Please give a reason for rejecting', 400);
   if (status === 'cancelled' && !note) throw new AppError('Please give a reason for cancelling', 400);
-  await changeStatus(order, status, req.user.id, note);
+  if (status === 'completed') await checkCompletionCode(order, req.body.code);
+  await changeStatus(order, status, req.user.id, status === 'completed' ? note || 'Completed with the buyer\'s code' : note);
   ok(res, { order: present(await findShopOrder(req, order.id)) }, `Order ${STATUS_LABELS[status].toLowerCase()}`);
 });
 
@@ -182,6 +224,7 @@ exports.editItems = asyncHandler(async (req, res) => {
   });
 
   await sendOrderEmail('order_changed', order, order.shop, { changes: order.changeText });
+  await bellForBuyer(order, `Order ${order.orderNumber} was changed`, order.changeText.replace(/\n/g, ' '));
   ok(res, { order: present(await findShopOrder(req, order.id)) }, 'Order updated and buyer notified');
 });
 
@@ -224,8 +267,11 @@ exports.myList = asyncHandler(async (req, res) => {
 
 // GET /api/orders/my/:orderNumber
 exports.myView = asyncHandler(async (req, res) => {
-  const o = present(await findMyOrder(req));
+  const order = await findMyOrder(req);
+  const o = present(order);
   o.canCancel = o.status === 'placed';
+  // Only the buyer sees the completion code (while the order is still open)
+  if (OPEN.includes(order.status)) o.completionCode = await ensureCode(order);
   ok(res, { order: o });
 });
 
@@ -234,6 +280,7 @@ exports.myCancel = asyncHandler(async (req, res) => {
   const order = await findMyOrder(req);
   if (order.status !== 'placed') throw new AppError('The shop has already accepted this order. Please call the shop to cancel.', 400);
   await changeStatus(order, 'cancelled', req.user.id, req.body.reason || 'Cancelled by buyer');
+  await notifyShopTeam(order.shop, { type: 'order_cancelled', title: `Order ${order.orderNumber} cancelled by the buyer`, body: req.body.reason || 'The buyer cancelled before you accepted it. Stock was returned.', link: `/owner/orders/${order.id}` });
   ok(res, null, 'Order cancelled');
 });
 
@@ -288,6 +335,8 @@ exports.track = asyncHandler(async (req, res) => {
       items: o.items.map((i) => ({ name: i.name, quantity: i.quantity, lineTotal: i.lineTotal })),
       history: o.history.map((h) => ({ status: h.status, note: h.note, createdAt: h.createdAt })),
       shop: o.shop,
+      // Order number + email prove this is the buyer, so the code is shown (open orders only)
+      completionCode: OPEN.includes(order.status) ? await ensureCode(order) : undefined,
     },
   });
 });

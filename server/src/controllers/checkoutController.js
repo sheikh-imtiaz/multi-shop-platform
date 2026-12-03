@@ -9,7 +9,8 @@ const { effectivePrice, money } = require('../utils/pricing');
 const { findActiveShop } = require('./storefrontController');
 const { cartOwner, findCart } = require('./cartController');
 const { sendMail } = require('../config/mail');
-const { wantsEmail, esc } = require('../services/notify');
+const { esc, notifyUser, notifyShopTeam } = require('../services/notify');
+const { newCode, encrypt } = require('../utils/codes');
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const SLOT_MINUTES = 30;
@@ -186,6 +187,10 @@ module.exports.place = asyncHandler(async (req, res) => {
     throw new AppError('Please fix these before placing the order', 400, o.problems.map((m) => ({ field: 'order', message: m })));
   }
 
+  // 6-digit code the buyer gives the shop / delivery person to complete the order
+  const completionCode = newCode();
+  const lowStock = []; // products that just dropped to their low-stock level
+
   const order = await sequelize.transaction(async (t) => {
     // Lock the product rows: two buyers cannot buy the last item at the same time
     const ids = o.lines.map((l) => l.productId);
@@ -197,6 +202,8 @@ module.exports.place = asyncHandler(async (req, res) => {
         throw new AppError(`Sorry, ${line.name} just sold out. Please update your cart.`, 409);
       }
       await p.decrement('stock', { by: line.quantity, transaction: t });
+      const left = p.stock - line.quantity;
+      if (p.stock > p.lowStockLevel && left <= p.lowStockLevel) lowStock.push(`${p.name} (${left} left)`);
     }
 
     const created = await Order.create(
@@ -216,6 +223,7 @@ module.exports.place = asyncHandler(async (req, res) => {
         total: o.totals.total,
         paymentMethod: o.paymentMethod,
         status: 'placed',
+        completionCode: encrypt(completionCode),
       },
       { transaction: t }
     );
@@ -233,12 +241,24 @@ module.exports.place = asyncHandler(async (req, res) => {
   const itemsHtml = o.lines.map((l) => `<li>${l.quantity} x ${esc(l.name)} - $${l.lineTotal.toFixed(2)}</li>`).join('');
   const when = o.fulfilment === 'pickup' ? `Pickup: ${o.pickupTime.toLocaleString('en-NZ')}` : `Delivery to: ${esc(o.deliveryAddress)}`;
   const summary = `<p><b>Order ${order.orderNumber}</b></p><ul>${itemsHtml}</ul><p>Total: $${o.totals.total.toFixed(2)} (${o.paymentMethod.replace(/_/g, ' ')})</p><p>${when}</p>`;
-  // Week 10: buyers and owners can turn order emails off in their profile (guests always get them)
-  if (!o.buyer || o.buyer.notifyEmail !== false) {
-    await sendMail({ to: o.contact.email, subject: `Order ${order.orderNumber} received - ${shop.name}`, html: `<p>Thanks for your order!</p>${summary}` });
+  const codeHtml = `<p style="margin-top:16px;padding:12px;background:#fdecec;font-size:16px">Your completion code: <b style="font-size:24px;letter-spacing:4px">${completionCode}</b><br>Give this code to the ${o.fulfilment === 'pickup' ? 'shop when you collect your order' : 'delivery person when your order arrives'}. The order can only be completed with this code. Do not share it before then.</p>`;
+  const trackUrl = `${process.env.CLIENT_URL}/track?order=${encodeURIComponent(order.orderNumber)}&email=${encodeURIComponent(o.contact.email)}`;
+  // Buyers can turn order emails off in their profile, except this one: it carries the code. Guests always get it.
+  await sendMail({ to: o.contact.email, subject: `Order ${order.orderNumber} received - ${shop.name}`, html: `<p>Thanks for your order!</p>${summary}${codeHtml}`, buttonText: 'Track your order', buttonUrl: trackUrl });
+  if (o.buyer) await notifyUser(o.buyer, { type: 'order_placed', title: `Order ${order.orderNumber} placed`, body: `${shop.name} has your order. Your completion code is on the order page.`, link: `/account/orders/${order.orderNumber}`, email: false });
+
+  // Shop: bell for owner + staff, email for the owner
+  await notifyShopTeam(shop, {
+    type: 'order_new',
+    title: `New order ${order.orderNumber}`,
+    body: `${o.contact.name} ordered ${o.lines.length} item(s), $${o.totals.total.toFixed(2)}. ${o.fulfilment === 'pickup' ? `Pickup ${o.pickupTime.toLocaleString('en-NZ')}` : 'Delivery'}.`,
+    link: `/owner/orders/${order.id}`,
+    buttonText: 'Open the order',
+    html: `<p>New order from ${esc(o.contact.name)} (${esc(o.contact.phone || o.contact.email)}).</p>${summary}<p>Ask the buyer for their completion code when you hand over the order.</p>`,
+  });
+  if (lowStock.length) {
+    await notifyShopTeam(shop, { type: 'low_stock', title: 'Low stock', body: `Running low: ${lowStock.join(', ')}`, link: '/owner/products?lowStock=true', buttonText: 'Update stock' });
   }
-  const owner = await wantsEmail(shop.ownerId);
-  if (owner) await sendMail({ to: owner.email, subject: `New order ${order.orderNumber}`, html: `<p>New order from ${esc(o.contact.name)} (${esc(o.contact.phone || o.contact.email)}).</p>${summary}` });
 
   ok(
     res,
@@ -254,6 +274,7 @@ module.exports.place = asyncHandler(async (req, res) => {
         items: o.lines,
         shop: { name: shop.name, slug: shop.slug, address: shop.address, phone: shop.phone },
         email: o.contact.email,
+        completionCode, // shown on the success page (only the buyer sees this response)
       },
     },
     'Order placed',

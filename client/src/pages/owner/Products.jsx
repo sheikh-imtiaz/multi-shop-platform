@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { categoriesApi, productsApi, unitsApi, bulkApi, featureProduct } from '../../api';
 import { assetUrl, downloadFile, errorMessage } from '../../api/client';
 import { useToast } from '../../components/Toast';
+import { track } from '../../lib/analytics';
 import { Badge, Button, Input, Modal, Pagination, Select, Table, Textarea, confirmAction } from '../../components/ui';
 
 const shopCategories = categoriesApi('owner');
@@ -111,6 +112,7 @@ export default function Products() {
       const { id, ...values } = form;
       if (id) await productsApi.update(id, values);
       else await productsApi.create(values);
+      track(id ? 'product_update' : 'product_create', { price: Number(values.price || 0) });
       toast.success('Product saved');
       setForm(null);
       load();

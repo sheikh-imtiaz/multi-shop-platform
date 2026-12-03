@@ -1,6 +1,7 @@
 // Weeks 10-11 - Settings and order emails
 // Settings are key / value rows. Email templates are settings too, so the admin can edit the text.
-const { Setting, User } = require('../models');
+const { Setting, User, Notification, ShopStaff } = require('../models');
+const { decrypt } = require('../utils/codes');
 const { sendMail } = require('../config/mail');
 
 // Values used until the admin saves their own
@@ -69,6 +70,48 @@ async function recipientFor(order) {
 const trackUrl = (order, email) =>
   `${process.env.CLIENT_URL}/track?order=${encodeURIComponent(order.orderNumber)}&email=${encodeURIComponent(email || '')}`;
 
+/* ======================= Notifications (bell + email) ======================= */
+// notifyUser(user or id, { type, title, body, link, email, force, html, buttonText })
+//   - always saves an in-app notification (bell icon)
+//   - sends an email too, unless email:false, or the user turned order emails off
+//     (force:true = account and security emails, sent even when emails are off)
+async function notifyUser(userOrId, { type, title, body = '', link = null, email = true, force = false, html, buttonText }) {
+  const user = typeof userOrId === 'object' && userOrId ? userOrId : await User.findByPk(userOrId);
+  if (!user) return;
+  try {
+    await Notification.create({ userId: user.id, type, title: String(title).slice(0, 150), body: String(body || '').slice(0, 500), link });
+  } catch (err) {
+    console.error('Notification failed:', err.message); // never break the action
+  }
+  if (email && (force || user.notifyEmail !== false)) {
+    const s = await getSettings();
+    await sendMail({
+      to: user.email,
+      subject: `${title} - ${s.platformName}`,
+      html: html || `<p>Hi ${esc(user.name)},</p><p>${esc(body)}</p>`,
+      buttonText: link ? buttonText || 'Open' : undefined,
+      buttonUrl: link ? `${process.env.CLIENT_URL}${link}` : undefined,
+    });
+  }
+}
+
+// All active admins (e.g. "new shop waiting for approval")
+async function notifyAdmins(payload) {
+  const admins = await User.findAll({ where: { role: 'admin', status: 'active' } });
+  for (const a of admins) await notifyUser(a, payload);
+}
+
+// The shop's owner (bell + email) and staff (bell only, so they are not flooded with emails)
+async function notifyShopTeam(shop, payload) {
+  await notifyUser(shop.ownerId, payload);
+  const links = await ShopStaff.findAll({ where: { shopId: shop.id } });
+  for (const l of links) await notifyUser(l.userId, { ...payload, email: false });
+}
+
+// The completion code of an order, or null (decrypted only for the buyer)
+const orderCode = (order) => (order.completionCode ? decrypt(order.completionCode) : null);
+
+// Send one of the order templates ('order_status' or 'order_changed') to the buyer
 // Send one of the order templates ('order_status' or 'order_changed') to the buyer
 async function sendOrderEmail(template, order, shop, extra = {}) {
   const to = await recipientFor(order);
@@ -87,8 +130,18 @@ async function sendOrderEmail(template, order, shop, extra = {}) {
     ...extra,
   };
   const subject = fill(s[`email.${template}.subject`], vars, false);
-  const html = fill(s[`email.${template}.body`], vars, true).replace(/\n/g, '<br>');
-  await sendMail({ to: to.email, subject, html });
+  let html = fill(s[`email.${template}.body`], vars, true).replace(/\n/g, '<br>');
+  // When the order is ready, remind the buyer of the code they must give the shop / driver
+  const code = orderCode(order);
+  if (code && ['ready', 'out_for_delivery'].includes(order.status)) {
+    html += `<p style="margin-top:16px;padding:12px;background:#fdecec;font-size:16px">Your completion code: <b style="font-size:22px;letter-spacing:4px">${code}</b><br>Give this code to the ${order.status === 'ready' ? 'shop when you collect' : 'delivery person when it arrives'}. Do not share it before then.</p>`;
+  }
+  if (to.email) await sendMail({ to: to.email, subject, html, buttonText: 'Track your order', buttonUrl: vars.trackUrl });
+}
+
+// In-app notification for a registered buyer (the email is sent by sendOrderEmail)
+async function bellForBuyer(order, title, body) {
+  if (order.buyerId) await notifyUser(order.buyerId, { type: 'order_status', title, body, link: `/account/orders/${order.orderNumber}`, email: false });
 }
 
 // Does this user want order emails? (used for the shop owner's new-order email)
@@ -97,4 +150,4 @@ async function wantsEmail(userId) {
   return u && u.notifyEmail !== false ? u : null;
 }
 
-module.exports = { getSettings, getPublicSettings, saveSettings, sendOrderEmail, wantsEmail, STATUS_LABELS, DEFAULT_SETTINGS, esc };
+module.exports = { getSettings, getPublicSettings, saveSettings, sendOrderEmail, wantsEmail, notifyUser, notifyAdmins, notifyShopTeam, bellForBuyer, orderCode, STATUS_LABELS, DEFAULT_SETTINGS, esc };

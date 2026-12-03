@@ -8,7 +8,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { homeApi, ownerOrdersApi, pagesApi, settingsApi } from '../api';
+import { homeApi, ownerOrdersApi, pagesApi } from '../api';
+import { getSite } from '../lib/site';
+import { identify, trackPage } from '../lib/analytics';
+import { NotificationBell } from './Notifications';
+import CookieNotice from './CookieNotice';
 import { errorMessage } from '../api/client';
 import { useToast } from './Toast';
 import { Icon } from './icons';
@@ -29,6 +33,7 @@ const MENUS = {
     { to: '/admin/pages', label: 'Pages' },
     { to: '/admin/settings', label: 'Settings' },
     { to: '/admin/activity', label: 'Activity log' },
+    { to: '/notifications', label: 'Notifications' },
   ],
   owner: [
     { to: '/owner', label: 'Dashboard', end: true },
@@ -41,6 +46,7 @@ const MENUS = {
     { to: '/owner/promotions', label: 'Promotions' },
     { to: '/owner/shop', label: 'My shop' },
     { to: '/owner/staff', label: 'Staff' },
+    { to: '/notifications', label: 'Notifications' },
   ],
   staff: [
     { to: '/owner/orders', label: 'Orders', alert: true },
@@ -48,10 +54,12 @@ const MENUS = {
     { to: '/owner/categories', label: 'Categories' },
     { to: '/owner/catalogue', label: 'Shared catalogue' },
     { to: '/owner/bulk', label: 'Bulk upload' },
+    { to: '/notifications', label: 'Notifications' },
   ],
   buyer: [
     { to: '/account/orders', label: 'My orders' },
     { to: '/account/addresses', label: 'My addresses' },
+    { to: '/notifications', label: 'Notifications' },
     { to: '/profile', label: 'Profile' },
   ],
 };
@@ -189,6 +197,9 @@ function MainHeader({ site, user, onLogout }) {
               )}
             </div>
           </div>
+
+          {/* Bell: order updates, new orders, shop approvals ... */}
+          {user && <NotificationBell />}
 
           {/* Cart of the shop the buyer is looking at */}
           <Link to={slug ? `/shop/${slug}/cart` : '/#shops'} className="flex items-center gap-2">
@@ -351,13 +362,21 @@ export default function Layout() {
   const waiting = useNewOrderAlert(Boolean(user && ['owner', 'staff'].includes(user.role) && shop?.status === 'active'));
 
   // Side menu only on dashboard pages; shop pages use the full width
-  const isDashboard = ['/admin', '/owner', '/account', '/profile'].some((p) => pathname.startsWith(p));
+  const isDashboard = ['/admin', '/owner', '/account', '/profile', '/notifications'].some((p) => pathname.startsWith(p));
   const menu = user && isDashboard ? MENUS[user.role] : null;
 
   useEffect(() => {
-    settingsApi.public().then((d) => setSite((s) => ({ ...s, ...d.settings }))).catch(() => {});
+    getSite().then((d) => setSite((s) => ({ ...s, ...d.settings })));
     pagesApi.publicList().then((d) => setPages(d.items)).catch(() => {});
   }, []);
+
+  // Analytics: one page_view per route change, and who is logged in (id + role only)
+  useEffect(() => {
+    trackPage(pathname);
+  }, [pathname]);
+  useEffect(() => {
+    identify(user);
+  }, [user]);
 
   const handleLogout = async () => {
     await logout();
@@ -412,6 +431,7 @@ export default function Layout() {
       </div>
 
       <Footer site={site} pages={pages} />
+      <CookieNotice />
     </div>
   );
 }

@@ -9,6 +9,7 @@ const { AppError, asyncHandler, ok, getPagination, paged, pick, slugify, cleanEm
 const { fileUrl } = require('../middleware/upload');
 const { publicProduct } = require('./storefrontController');
 const { toCsv } = require('../utils/csv');
+const { sendMail } = require('../config/mail');
 
 const toBool = (v) => v === true || v === 'true' || v === '1' || v === 1;
 const emptyToNull = (data, keys) => keys.forEach((k) => data[k] === '' && (data[k] = null));
@@ -100,7 +101,10 @@ exports.brands = makeCrud({ Model: Brand, fields: ['name', 'link', 'sortOrder'],
 exports.subscribe = asyncHandler(async (req, res) => {
   const email = cleanEmail(req.body.email);
   if (!/^\S+@\S+\.\S+$/.test(email)) throw new AppError('Enter a valid email', 400);
-  await Subscriber.findOrCreate({ where: { email } });
+  const [, created] = await Subscriber.findOrCreate({ where: { email } });
+  if (created) {
+    await sendMail({ to: email, subject: 'You are subscribed', html: '<p>Thanks for signing up! We will email you deals and news from local shops. You can unsubscribe at any time by replying to this email.</p>', buttonText: 'See today\'s deals', buttonUrl: `${process.env.CLIENT_URL}/products?onSale=true` });
+  }
   ok(res, null, 'Thanks! You are subscribed.');
 });
 
